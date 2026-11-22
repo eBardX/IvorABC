@@ -10,27 +10,27 @@ public struct ABCClef {
     /// Creates a new clef specification, or returns `nil` if any parameter
     /// is invalid.
     ///
-    /// - Parameter name:       The clef name (e.g., `.treble`, `.bass`,
-    ///                         `.alto`, `.tenor`, `.percussion`, `.noClef`).
-    ///                         Defaults to `nil`, meaning unspecified.
-    /// - Parameter line:       The staff line on which the clef symbol is
-    ///                         placed (e.g., `4` for bass on line 4). Must
-    ///                         be in the range `1...stafflines`. Defaults to
-    ///                         `nil`, meaning use the spec default for the
-    ///                         given clef name (treble: 2, alto: 3,
-    ///                         bass/tenor: 4, all others: 1).
-    /// - Parameter ottava:     The `+8`/`-8` clef marker: `.alta` draws ‘8’
-    ///                         above the staff and transposes up one octave
-    ///                         for playback; `.bassa` draws ‘8’ below and
-    ///                         transposes down one octave. Defaults to `nil`,
-    ///                         meaning unspecified.
-    /// - Parameter middle:     The pitch displayed on the middle (3rd) line of
-    ///                         the staff. Defaults to `nil`, meaning
-    ///                         unspecified.
-    /// - Parameter transpose:  Transposition in semitones. Defaults to `0`.
-    /// - Parameter octave:     Transposition in octaves. Defaults to `0`.
-    /// - Parameter stafflines: The number of staff lines. Must be ≥ 1.
-    ///                         Defaults to `5`.
+    /// - Parameter name:        The clef name (e.g., `.treble`, `.bass`,
+    ///                          `.alto`, `.tenor`, `.percussion`, `.noClef`).
+    ///                          Defaults to `nil`, meaning unspecified.
+    /// - Parameter line:        The staff line on which the clef symbol is
+    ///                          placed (e.g., `4` for bass on line 4). Must
+    ///                          be in the range `1...stafflines`. Defaults to
+    ///                          `nil`, meaning use the spec default for the
+    ///                          given clef name (treble: 2, alto: 3,
+    ///                          bass/tenor: 4, all others: 1).
+    /// - Parameter ottava:      The `+8`/`-8` clef marker: `.alta` draws ‘8’
+    ///                          above the staff and transposes up one octave
+    ///                          for playback; `.bassa` draws ‘8’ below and
+    ///                          transposes down one octave. Defaults to `nil`,
+    ///                          meaning unspecified.
+    /// - Parameter middle:      The pitch displayed on the middle (3rd) line of
+    ///                          the staff. Defaults to `nil`, meaning
+    ///                          unspecified.
+    /// - Parameter transpose:   Transposition in semitones. Defaults to `0`.
+    /// - Parameter octave:      Transposition in octaves. Defaults to `0`.
+    /// - Parameter stafflines:  The number of staff lines. Must be ≥ 1.
+    ///                          Defaults to `5`.
     public init?(name: Name? = nil,
                  line: Int? = nil,
                  ottava: Ottava? = nil,
@@ -94,16 +94,17 @@ extension ABCClef {
     ///
     /// These are the defaults defined by the ABC 2.1 standard: treble is `2`,
     /// alto is `3`, bass and tenor are `4`, and everything else — including an
-    /// unspecified name — is `1`. ``init(name:line:ottava:middle:transpose:octave:stafflines:)``
-    /// applies this value whenever `line` is `nil`.
+    /// unspecified name — is `1`.
+    /// ``init(name:line:ottava:middle:transpose:octave:stafflines:)`` applies
+    /// this value whenever `line` is `nil`.
     ///
     /// Use this to distinguish a ``line`` that was written in the source from
     /// one that was merely defaulted, since ``line`` itself is always resolved
     /// to a concrete value.
     ///
-    /// - Parameter name: The clef name, or `nil` if unspecified.
+    /// - Parameter name:  The clef name, or `nil` if unspecified.
     ///
-    /// - Returns: The default staff line for `name`.
+    /// - Returns:  The default staff line for `name`.
     public static func defaultLine(for name: Name?) -> Int {
         name.flatMap { defaultLines[$0] } ?? 1
     }

@@ -354,7 +354,13 @@ func makeLength(_ numerator: UInt,
 
 func makeGraceNotes(_ notes: [ABCNote],
                     _ isSlashed: Bool) -> ABCGraceNotes {
-    ABCGraceNotes(notes: notes,
+    makeGraceNotes(elements: notes.map { .note($0) },
+                   isSlashed)
+}
+
+func makeGraceNotes(elements: [ABCGraceNotes.Element],
+                    _ isSlashed: Bool) -> ABCGraceNotes {
+    ABCGraceNotes(elements: elements,
                   isSlashed: isSlashed).require()
 }
 

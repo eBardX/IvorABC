@@ -1,10 +1,12 @@
 // © 2026 John Gary Pusey (see LICENSE.md)
 
-/// A pitch name in ABC music notation: a note letter with an optional flat or sharp accidental.
+/// A pitch name in ABC music notation: a note letter with an optional flat or
+/// sharp accidental.
 ///
-/// Unlike ``ABCPitch``, `ABCPitchName` carries no octave information and supports only
-/// flat and sharp accidentals. It is used wherever a pitch class is needed without octave
-/// context, such as key signature tonics and chord symbol roots.
+/// Unlike ``ABCPitch``, `ABCPitchName` carries no octave information and
+/// supports only flat and sharp accidentals. It is used wherever a pitch class
+/// is needed without octave context, such as key signature tonics and chord
+/// symbol roots.
 ///
 /// See §4.1 (“Pitch”) of the ABC 2.1 standard.
 public enum ABCPitchName {

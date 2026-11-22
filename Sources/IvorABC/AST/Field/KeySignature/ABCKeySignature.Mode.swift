@@ -6,7 +6,8 @@ extension ABCKeySignature {
 
     /// The mode of an ABC key signature.
     public enum Mode {
-        /// The Aeolian mode. An alias for ``minor``; see ``effectiveMode(for:)``.
+        /// The Aeolian mode. An alias for ``minor``; see
+        /// ``effectiveMode(for:)``.
         case aeolian
 
         /// The Dorian mode.
@@ -15,7 +16,8 @@ extension ABCKeySignature {
         /// An explicitly specified mode using accidentals directly.
         case explicit
 
-        /// The Ionian mode. An alias for ``major``; see ``effectiveMode(for:)``.
+        /// The Ionian mode. An alias for ``major``; see
+        /// ``effectiveMode(for:)``.
         case ionian
 
         /// The Locrian mode.
@@ -48,7 +50,7 @@ extension ABCKeySignature.Mode {
     /// (``aeolian`` to ``minor`` and ``ionian`` to ``major``) and leaving all
     /// other modes unchanged.
     ///
-    /// - Parameter mode:   The mode to resolve.
+    /// - Parameter mode:  The mode to resolve.
     ///
     /// - Returns:  The canonical equivalent of `mode`.
     public static func effectiveMode(for mode: Self) -> Self {

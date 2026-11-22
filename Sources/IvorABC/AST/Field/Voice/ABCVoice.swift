@@ -10,11 +10,11 @@ public struct ABCVoice {
     /// Creates a new voice specification with the provided identifier, clef,
     /// and properties, or `nil` if any property key is empty.
     ///
-    /// - Parameter id:         The identifier of the voice.
-    /// - Parameter clef:       Optional clef and transposition properties.
-    ///                         Defaults to `nil`.
-    /// - Parameter properties: A dictionary of named properties for the voice.
-    ///                         All keys must be non-empty.
+    /// - Parameter id:          The identifier of the voice.
+    /// - Parameter clef:        Optional clef and transposition properties.
+    ///                          Defaults to `nil`.
+    /// - Parameter properties:  A dictionary of named properties for the voice.
+    ///                          All keys must be non-empty.
     public init?(id: ID,
                  clef: ABCClef? = nil,
                  properties: [String: String] = [:]) {

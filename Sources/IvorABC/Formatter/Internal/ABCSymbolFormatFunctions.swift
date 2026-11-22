@@ -164,7 +164,15 @@ internal func formatGraceNotes(_ graceNotes: ABCGraceNotes) -> String {
         result += "/"
     }
 
-    result += graceNotes.notes.map { formatNote($0) }.joined()
+    result += graceNotes.elements.map { element in
+        switch element {
+        case let .chord(chord):
+            formatChord(chord)
+
+        case let .note(note):
+            formatNote(note)
+        }
+    }.joined()
 
     result += "}"
 

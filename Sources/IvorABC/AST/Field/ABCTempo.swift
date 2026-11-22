@@ -10,16 +10,16 @@ public struct ABCTempo {
     /// Creates a new tempo specification with the provided lengths, rate, and
     /// text, or `nil` if any argument fails its validity constraint.
     ///
-    /// - Parameter lengths:    The note lengths that together form the beat
-    ///                         unit on which the tempo rate is based. Empty if
-    ///                         not specified. For a compound beat such as
-    ///                         `Q:1/4 3/8 1/4 3/8=40`, this array has more than
-    ///                         one element. Must have at most 4 elements. Must
-    ///                         be empty if `rate` is `nil`.
-    /// - Parameter rate:       The tempo rate in beats per minute, or `nil` if
-    ///                         not specified. Must be positive if specified.
-    /// - Parameter text:       The tempo description text, or `nil` if not
-    ///                         specified.
+    /// - Parameter lengths:  The note lengths that together form the beat
+    ///                       unit on which the tempo rate is based. Empty if
+    ///                       not specified. For a compound beat such as
+    ///                       `Q:1/4 3/8 1/4 3/8=40`, this array has more than
+    ///                       one element. Must have at most 4 elements. Must
+    ///                       be empty if `rate` is `nil`.
+    /// - Parameter rate:     The tempo rate in beats per minute, or `nil` if
+    ///                       not specified. Must be positive if specified.
+    /// - Parameter text:     The tempo description text, or `nil` if not
+    ///                       specified.
     public init?(lengths: [ABCLength],
                  rate: UInt?,
                  text: String?) {
@@ -40,8 +40,8 @@ public struct ABCTempo {
     /// ``ABCNormalizer`` resolves such a tempo to a single absolute ``lengths``
     /// entry and clears this property.
     ///
-    /// Always `nil` for directly-constructed tempos; may be non-`nil` for tempos
-    /// produced by the parser from deprecated input until normalized.
+    /// Always `nil` for directly-constructed tempos; may be non-`nil` for
+    /// tempos produced by the parser from deprecated input until normalized.
     public let beatMultiplier: UInt?
 
     /// The note lengths that together form the beat unit on which the tempo

@@ -29,8 +29,8 @@ public struct ABCPartSequence {
     /// Creates a new part sequence with the given items, or `nil` if `items` is
     /// empty.
     ///
-    /// - Parameter items: The top-level items in the sequence. Must be
-    ///                    non-empty.
+    /// - Parameter items:  The top-level items in the sequence. Must be
+    ///                     non-empty.
     public init?(items: [Item]) {
         guard !items.isEmpty
         else { return nil }
@@ -64,9 +64,9 @@ public struct ABCPartSequence {
     /// The top-level items in the sequence.
     ///
     /// Each element is either a single part letter (with an optional repeat
-    /// count) or a parenthesized group of items (with an optional repeat count).
-    /// Repeat counts are **not** pre-expanded; use ``expansion`` if you need a
-    /// flat play list.
+    /// count) or a parenthesized group of items (with an optional repeat
+    /// count). Repeat counts are **not** pre-expanded; use ``expansion`` if you
+    /// need a flat play list.
     public let items: [Item]
 }
 

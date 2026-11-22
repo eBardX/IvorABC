@@ -6,11 +6,11 @@ private import XestiTools
 
 /// A parser for ABC notation.
 ///
-/// The parser derives its parse policy automatically from the declared
-/// version in the input: strict when the file declares ABC 2.1 or later, loose
-/// otherwise (including unversioned files). ``Diagnostic`` values emitted during
-/// loose recovery or for deprecated forms accepted in all stances are always
-/// included in the result.
+/// The parser derives its parse policy automatically from the declared version
+/// in the input: strict when the file declares ABC 2.1 or later, loose
+/// otherwise (including unversioned files). ``Diagnostic`` values emitted
+/// during loose recovery or for deprecated forms accepted in all stances are
+/// always included in the result.
 public struct ABCParser {
 
     // MARK: Public Initializers
@@ -29,7 +29,7 @@ extension ABCParser {
     /// Parses ABC notation data and returns the resulting tunebook along
     /// with any diagnostic messages produced during parsing.
     ///
-    /// - Parameter data:   The ABC notation data to parse.
+    /// - Parameter data:  The ABC notation data to parse.
     ///
     /// - Returns:  A tuple containing the ``ABCTunebook`` parsed from `data`
     ///             and an array of ``Diagnostic`` values describing any

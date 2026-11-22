@@ -11,8 +11,9 @@ extension ABCChordSymbol {
 
         /// Creates a chord name.
         ///
-        /// - Parameter root: The root pitch class of the chord.
-        /// - Parameter kind: The chord quality/type string, or `nil` for a major triad.
+        /// - Parameter root:  The root pitch class of the chord.
+        /// - Parameter kind:  The chord quality/type string, or `nil` for a
+        ///                    major triad.
         public init(root: Root,
                     kind: String? = nil) {
             self.kind = kind
@@ -21,8 +22,8 @@ extension ABCChordSymbol {
 
         // MARK: Public Instance Properties
 
-        /// The chord quality/type string (e.g. `"m"`, `"7"`, `"maj7"`, `"dim"`),
-        /// or `nil` for a plain major triad.
+        /// The chord quality/type string (e.g. `"m"`, `"7"`, `"maj7"`,
+        /// `"dim"`), or `nil` for a plain major triad.
         public let kind: String?
 
         /// The root pitch class of the chord.

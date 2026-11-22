@@ -20,8 +20,9 @@ extension ABCDecoration {
         /// Creates a new decoration name from the provided string, or `nil` if
         /// it is invalid.
         ///
-        /// - Parameter stringValue: The string to store. Must be non-empty and
-        ///   contain no whitespace or `!`, `:`, `[`, `]` or `|` characters.
+        /// - Parameter stringValue:  The string to store. Must be non-empty and
+        ///                           contain no whitespace or `!`, `:`, `[`,
+        ///                           `]` or `|` characters.
         public init?(stringValue: String) {
             guard Self.isValid(stringValue)
             else { return nil }
@@ -45,10 +46,10 @@ extension ABCDecoration.Name {
     /// Returns a Boolean value indicating whether the given string is a
     /// valid decoration name.
     ///
-    /// - Parameter stringValue: The string to validate.
+    /// - Parameter stringValue:  The string to validate.
     ///
-    /// - Returns: `true` if `stringValue` is non-empty and contains no
-    ///   whitespace or `!`, `:`, `[`, `]` or `|` characters.
+    /// - Returns:  `true` if `stringValue` is non-empty and contains no
+    ///             whitespace or `!`, `:`, `[`, `]` or `|` characters.
     public static func isValid(_ stringValue: String) -> Bool {
         !stringValue.isEmpty && stringValue.allSatisfy { Self._isValidElement($0) }
     }

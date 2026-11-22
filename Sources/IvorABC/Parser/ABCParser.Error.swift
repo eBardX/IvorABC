@@ -82,8 +82,8 @@ extension ABCParser {
         /// The input contains no tunes.
         case missingTunes
 
-        /// The parser encountered a `+:` continuation line with no preceding field
-        /// to merge it into.
+        /// The parser encountered a `+:` continuation line with no preceding
+        /// field to merge it into.
         case orphanedContinuation
 
         /// The underlying tokenizer or token matcher failed while breaking a
@@ -93,7 +93,8 @@ extension ABCParser {
         /// tokenization/matching error.
         case tokenizationFailed(String)
 
-        /// The parser encountered a `%%beginXxx` directive with no matching `%%endXxx`.
+        /// The parser encountered a `%%beginXxx` directive with no matching
+        /// `%%endXxx`.
         case unmatchedBeginDirective(String)
     }
 }

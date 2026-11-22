@@ -12,8 +12,8 @@ extension ABCClef {
 
         /// Creates a new middle pitch with the given letter and octave.
         ///
-        /// - Parameter letter: The letter name of the pitch.
-        /// - Parameter octave: The octave number of the pitch.
+        /// - Parameter letter:  The letter name of the pitch.
+        /// - Parameter octave:  The octave number of the pitch.
         public init(letter: ABCPitch.Letter,
                     octave: ABCPitch.Octave) {
             self.letter = letter

@@ -13,7 +13,7 @@ public struct ABCAlignedWords {
 
     /// Creates a new aligned lyrics line with the given segments.
     ///
-    /// - Parameter segments: The lyric tokens.
+    /// - Parameter segments:  The lyric tokens.
     public init(segments: [Segment]) {
         self.segments = segments
     }

@@ -121,6 +121,14 @@ private func _macroTemplate(from symbols: [ABCSymbol],
 
     for symbol in symbols {
         switch symbol {
+        case let .chord(chord):
+            cursor += chord.notes.count
+            template.append(.symbol(symbol))
+
+        case let .graceNotes(graceNotes):
+            cursor += graceNotes.elements.reduce(0) { $0 + $1.notes.count }
+            template.append(.symbol(symbol))
+
         case let .note(note):
             guard cursor < noteTokenOffsets.count
             else { return nil }
@@ -133,14 +141,6 @@ private func _macroTemplate(from symbols: [ABCSymbol],
             }
 
             cursor += 1
-
-        case let .chord(chord):
-            cursor += chord.notes.count
-            template.append(.symbol(symbol))
-
-        case let .graceNotes(graceNotes):
-            cursor += graceNotes.notes.count
-            template.append(.symbol(symbol))
 
         default:
             template.append(.symbol(symbol))

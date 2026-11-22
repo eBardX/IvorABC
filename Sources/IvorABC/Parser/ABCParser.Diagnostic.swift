@@ -4,8 +4,9 @@ extension ABCParser {
 
     // MARK: Public Nested Types
 
-    /// A diagnostic message produced by ``ABCParser`` during loose-mode recovery,
-    /// or for a deprecated form accepted regardless of the parsing mode.
+    /// A diagnostic message produced by ``ABCParser`` during loose-mode
+    /// recovery, or for a deprecated form accepted regardless of the parsing
+    /// mode.
     public enum Diagnostic {
         /// A deprecated field was accepted in loose policy mode. The
         /// associated value is the field that was accepted.
@@ -13,41 +14,43 @@ extension ABCParser {
 
         /// A `Q:` field used a deprecated tempo form — either a bare-integer
         /// (e.g. `Q:120`) or the `Q:C=rate` / `Q:Cn=rate` beat-unit form. The
-        /// associated value is the tempo that was parsed from the deprecated form.
+        /// associated value is the tempo that was parsed from the deprecated
+        /// form.
         case deprecatedTempo(ABCTempo)
 
-        /// A subsequent `%%abc-charset` or `I:abc-charset` directive was ignored
-        /// because an earlier directive (or a UTF-8 BOM) already established the
-        /// character encoding. The associated value is the charset name that was
-        /// ignored.
+        /// A subsequent `%%abc-charset` or `I:abc-charset` directive was
+        /// ignored because an earlier directive (or a UTF-8 BOM) already
+        /// established the character encoding. The associated value is the
+        /// charset name that was ignored.
         case duplicateCharset(String)
 
-        /// The input began with a non-UTF-8 byte order mark; the BOM was stripped
-        /// and the content is treated as ISO-8859-1.
+        /// The input began with a non-UTF-8 byte order mark; the BOM was
+        /// stripped and the content is treated as ISO-8859-1.
         case ignoredByteOrderMark
 
         /// The declared encoding could not decode the file content; the content
         /// was re-decoded as ISO-8859-1.
         case invalidUTF8
 
-        /// The version string in a `%abc-M.m`, `%%abc-version`, or `I:abc-version`
-        /// line could not be parsed as a valid `M.m` version number. The associated
-        /// value is the raw version string that was encountered.
+        /// The version string in a `%abc-M.m`, `%%abc-version`, or
+        /// `I:abc-version` line could not be parsed as a valid `M.m` version
+        /// number. The associated value is the raw version string that was
+        /// encountered.
         case malformedVersion(String)
 
-        /// A `%%abc-charset` or `I:abc-charset` directive named a charset that is
-        /// not recognized; the content is treated as ISO-8859-1. The associated
-        /// value is the unrecognized charset name.
+        /// A `%%abc-charset` or `I:abc-charset` directive named a charset that
+        /// is not recognized; the content is treated as ISO-8859-1. The
+        /// associated value is the unrecognized charset name.
         case unrecognizedCharset(String)
 
         /// A line could not be parsed and was skipped. The associated value is
         /// the text of the skipped line.
         case unrecognizedLine(String)
 
-        /// The file identifier or `%%abc-version` directive declared a version not
-        /// known to the parser; parsing continued with the declared version. The
-        /// associated value is the version that was declared. This diagnostic is
-        /// emitted regardless of strictness mode.
+        /// The file identifier or `%%abc-version` directive declared a version
+        /// not known to the parser; parsing continued with the declared
+        /// version. The associated value is the version that was declared. This
+        /// diagnostic is emitted regardless of strictness mode.
         case unrecognizedVersion(ABCVersion)
     }
 }

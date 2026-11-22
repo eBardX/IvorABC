@@ -891,6 +891,19 @@ extension ABCFormatterTests {
         #expect(tunebook1 == tunebook2)
     }
 
+    @Test(arguments: ["{[ce]d}c", "{/[ce]}c", "{a[ce]b}c", "{[ce]2}c"])
+    func roundTrip_graceChord_validatesAndFormatsUnchanged(_ body: String) throws {
+        let input = "%abc-2.1\nX:1\nT:Test\nL:1/8\nK:C\n\(body)|\n"
+        let (tunebook, _) = try ABCParser().parse(Data(input.utf8))
+        let (normalizedTunebook, _) = ABCNormalizer().normalize(tunebook)
+        let (validatedTunebook, issues) = try ABCValidator().validate(normalizedTunebook)
+        let output = try String(bytes: ABCFormatter().format(validatedTunebook),
+                                encoding: .utf8).require()
+
+        #expect(issues.isEmpty)
+        #expect(output.contains("\n\(body)|\n"))
+    }
+
     @Test
     func roundTrip_keyWithAccidentals_producesEqualModel() throws {
         let input = "%abc-2.1\nX:1\nT:Test\nK:G ^F\nGABc|\n"

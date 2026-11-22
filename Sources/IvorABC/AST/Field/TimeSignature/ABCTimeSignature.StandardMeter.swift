@@ -15,10 +15,10 @@ extension ABCTimeSignature {
         /// denominator, or `nil` if the numerator is zero or the denominator
         /// is not a power of 2 in the range 1...64.
         ///
-        /// - Parameter numerator:   The numerator of the meter. Must be
-        ///                          greater than zero.
-        /// - Parameter denominator: The denominator of the meter. Must be a
-        ///                          power of 2 in the range 1...64.
+        /// - Parameter numerator:    The numerator of the meter. Must be
+        ///                           greater than zero.
+        /// - Parameter denominator:  The denominator of the meter. Must be a
+        ///                           power of 2 in the range 1...64.
         public init?(numerator: UInt,
                      denominator: UInt) {
             guard Self._isValid(numerator, denominator)

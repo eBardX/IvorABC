@@ -10,15 +10,15 @@ extension ABCClef {
     ///
     /// Standard names are `treble`, `alto`, `tenor`, `bass`, `perc`, and
     /// `none`. Valid names consist of lowercase ASCII letters only.
-    public struct Name: StringRepresentable {
+    public struct Name {
 
         // MARK: Public Initializers
 
         /// Creates a new clef name from the provided string, or `nil` if it
         /// is invalid.
         ///
-        /// - Parameter stringValue: The string to store. Must consist of
-        ///   lowercase ASCII letters only.
+        /// - Parameter stringValue:  The string to store. Must consist of
+        ///                           lowercase ASCII letters only.
         public init?(stringValue: String) {
             guard Self.isValid(stringValue)
             else { return nil }
@@ -62,10 +62,10 @@ extension ABCClef.Name {
     /// Returns a Boolean value indicating whether the given string is a
     /// valid clef name.
     ///
-    /// - Parameter stringValue: The string to validate.
+    /// - Parameter stringValue:  The string to validate.
     ///
-    /// - Returns: `true` if `stringValue` is non-empty and contains only
-    ///   lowercase ASCII letters.
+    /// - Returns:  `true` if `stringValue` is non-empty and contains only
+    ///             lowercase ASCII letters.
     public static func isValid(_ stringValue: String) -> Bool {
         guard let first = stringValue.first,
               first.isASCII, first.isLowercase, first.isLetter
@@ -75,4 +75,9 @@ extension ABCClef.Name {
             $0.isASCII && $0.isLetter && $0.isLowercase
         }
     }
+}
+
+// MARK: - StringRepresentable
+
+extension ABCClef.Name: StringRepresentable {
 }

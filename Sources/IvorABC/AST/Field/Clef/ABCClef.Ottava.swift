@@ -11,8 +11,8 @@ extension ABCClef {
         /// one octave for playback.
         case alta
 
-        /// The `-8` ottava marker; draws ‘8’ below the staff and transposes down
-        /// one octave for playback.
+        /// The `-8` ottava marker; draws ‘8’ below the staff and transposes
+        /// down one octave for playback.
         case bassa
     }
 }

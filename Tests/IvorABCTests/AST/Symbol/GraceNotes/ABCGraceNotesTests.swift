@@ -20,6 +20,17 @@ extension ABCGraceNotesTests {
     }
 
     @Test
+    func inequality_chordVersusNotes() {
+        let noteC = makeNote(makePitch(.c, .natural, 4), makeLength(1))
+        let noteE = makeNote(makePitch(.e, .natural, 4), makeLength(1))
+        let chord = makeChord([noteC, noteE], makeLength(1))
+        let a = makeGraceNotes(elements: [.chord(chord)], false)
+        let b = makeGraceNotes([noteC, noteE], false)
+
+        #expect(a != b)
+    }
+
+    @Test
     func inequality_differentIsSlashed() {
         let note = makeNote(makePitch(.c, .natural, 4), makeLength(1))
         let a = makeGraceNotes([note], true)
@@ -39,8 +50,8 @@ extension ABCGraceNotesTests {
     }
 
     @Test
-    func init_nilForEmptyNotes() {
-        let graceNotes = ABCGraceNotes(notes: [],
+    func init_nilForEmptyElements() {
+        let graceNotes = ABCGraceNotes(elements: [],
                                        isSlashed: false)
 
         #expect(graceNotes == nil)
@@ -49,10 +60,11 @@ extension ABCGraceNotesTests {
     @Test
     func init_storesProperties() {
         let note = makeNote(makePitch(.c, .natural, 4), makeLength(1))
-        let graceNotes = ABCGraceNotes(notes: [note],
+        let chord = makeChord([note], makeLength(2))
+        let graceNotes = ABCGraceNotes(elements: [.note(note), .chord(chord)],
                                        isSlashed: true)
 
-        #expect(graceNotes?.notes == [note])
+        #expect(graceNotes?.elements == [.note(note), .chord(chord)])
         #expect(graceNotes?.isSlashed == true)
     }
 }

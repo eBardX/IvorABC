@@ -18,7 +18,7 @@ extension ABCBarLine {
         /// Creates a `PlayCount` instance with the provided value, or `nil`
         /// if the value is not valid.
         ///
-        /// - Parameter uintValue: The play count value. Must be at least `1`.
+        /// - Parameter uintValue:  The play count value. Must be at least `1`.
         public init?(uintValue: UInt) {
             guard Self.isValid(uintValue)
             else { return nil }
@@ -42,10 +42,10 @@ extension ABCBarLine.PlayCount {
     /// Returns a Boolean value indicating whether the provided value is a
     /// valid play count.
     ///
-    /// - Parameter uintValue: The value to validate.
+    /// - Parameter uintValue:  The value to validate.
     ///
-    /// - Returns: `true` if the value is greater than `0`;
-    ///   otherwise, `false`.
+    /// - Returns:  `true` if the value is greater than `0`;
+    ///             otherwise, `false`.
     public static func isValid(_ uintValue: UInt) -> Bool {
         uintValue > 0
     }

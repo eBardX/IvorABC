@@ -21,13 +21,13 @@ public struct ABCLength {
 
     // MARK: Public Initializers
 
-    /// Creates a new length with the provided numerator and denominator, reduced
-    /// to its simplest form, or `nil` if either is zero.
+    /// Creates a new length with the provided numerator and denominator,
+    /// reduced to its simplest form, or `nil` if either is zero.
     ///
-    /// - Parameter numerator:   The numerator of the length multiplier. Must be
-    ///                          greater than zero.
-    /// - Parameter denominator: The denominator of the length multiplier. Must
-    ///                          be greater than zero.
+    /// - Parameter numerator:    The numerator of the length multiplier. Must
+    ///                           be greater than zero.
+    /// - Parameter denominator:  The denominator of the length multiplier. Must
+    ///                           be greater than zero.
     public init?(numerator: UInt,
                  denominator: UInt = 1) {
         guard Self._isValid(numerator, denominator)

@@ -12,15 +12,16 @@ extension ABCDirective {
     /// `abc-creator`, `abc-include`, `abc-version`, `decoration`, and
     /// `linebreak`. Valid names begin with an ASCII letter and consist entirely
     /// of ASCII letters, digits, and hyphens.
-    public struct Name: StringRepresentable {
+    public struct Name {
 
         // MARK: Public Initializers
 
         /// Creates a new directive name from the provided string, or `nil` if
         /// it is invalid.
         ///
-        /// - Parameter stringValue: The string to store. Must begin with an
-        ///   ASCII letter and contain only ASCII letters, digits, and hyphens.
+        /// - Parameter stringValue:  The string to store. Must begin with an
+        ///                           ASCII letter and contain only ASCII
+        ///                           letters, digits, and hyphens.
         public init?(stringValue: String) {
             guard Self.isValid(stringValue)
             else { return nil }
@@ -70,11 +71,11 @@ extension ABCDirective.Name {
     /// Returns a Boolean value indicating whether the given string is a
     /// valid directive name.
     ///
-    /// - Parameter stringValue: The string to validate.
+    /// - Parameter stringValue:  The string to validate.
     ///
-    /// - Returns: `true` if `stringValue` is non-empty, begins with an
-    ///   ASCII letter, and contains only ASCII letters, digits, and
-    ///   hyphens.
+    /// - Returns:  `true` if `stringValue` is non-empty, begins with an
+    ///             ASCII letter, and contains only ASCII letters, digits, and
+    ///             hyphens.
     public static func isValid(_ stringValue: String) -> Bool {
         guard let head = stringValue.first
         else { return false }
@@ -82,4 +83,9 @@ extension ABCDirective.Name {
         return head.isABCDirectiveNameHead
                && stringValue.dropFirst().allSatisfy { $0.isABCDirectiveNameTail }
     }
+}
+
+// MARK: - StringRepresentable
+
+extension ABCDirective.Name: StringRepresentable {
 }

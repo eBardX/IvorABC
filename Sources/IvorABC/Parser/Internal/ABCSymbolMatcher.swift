@@ -106,6 +106,36 @@ extension ABCSymbolMatcher {
     }
 
     private mutating func _matchChord() throws(ABCParser.Error) -> ABCSymbol? {
+        try _matchChordValue().map { .chord($0) }
+    }
+
+    private mutating func _matchChordNote() throws(ABCParser.Error) -> ABCNote? {
+        guard let token = tokenMatcher.readIfMatches(.note)
+        else { return nil }
+
+        guard let result = parseNote(token.value)
+        else { throw ABCParser.Error.invalidNote(token.value) }
+
+        let length = _writtenLength(result.length)
+        let pitch = _makePitch(result.pitch)
+
+        return ABCNote(pitch: pitch,
+                       length: length,
+                       tie: result.tie)
+    }
+
+    private mutating func _matchChordSymbol() throws(ABCParser.Error) -> ABCSymbol? {
+        let token = try _readMustMatch(.chordSymbol)
+
+        guard let chordSymbol = parseChordSymbol(token.value)
+        else { return nil }
+
+        return .chordSymbol(chordSymbol)
+    }
+
+    // A chord, anywhere one can be written: in the body, or inside grace
+    // note braces (see `_matchGraceNotes()`).
+    private mutating func _matchChordValue() throws(ABCParser.Error) -> ABCChord? {
         try _readMustMatch(.chordBegin)
 
         var chord: [ABCNote] = []
@@ -134,36 +164,9 @@ extension ABCSymbolMatcher {
             tie = nil
         }
 
-        guard let chord = ABCChord(notes: chord,
-                                   length: length,
-                                   tie: tie)
-        else { return nil }
-
-        return .chord(chord)
-    }
-
-    private mutating func _matchChordNote() throws(ABCParser.Error) -> ABCNote? {
-        guard let token = tokenMatcher.readIfMatches(.note)
-        else { return nil }
-
-        guard let result = parseNote(token.value)
-        else { throw ABCParser.Error.invalidNote(token.value) }
-
-        let length = _writtenLength(result.length)
-        let pitch = _makePitch(result.pitch)
-
-        return ABCNote(pitch: pitch,
-                       length: length,
-                       tie: result.tie)
-    }
-
-    private mutating func _matchChordSymbol() throws(ABCParser.Error) -> ABCSymbol? {
-        let token = try _readMustMatch(.chordSymbol)
-
-        guard let chordSymbol = parseChordSymbol(token.value)
-        else { return nil }
-
-        return .chordSymbol(chordSymbol)
+        return ABCChord(notes: chord,
+                        length: length,
+                        tie: tie)
     }
 
     private mutating func _matchDecoration() throws(ABCParser.Error) -> ABCSymbol? {
@@ -197,15 +200,23 @@ extension ABCSymbolMatcher {
         let token = try _readMustMatch(.graceNotesBegin)
         let hasSlash = token.value.hasSuffix("/")
 
-        var graceNotes: [ABCNote] = []
+        var elements: [ABCGraceNotes.Element] = []
 
-        while let graceNote = try _matchGraceNote() {
-            graceNotes.append(graceNote)
+        while true {
+            if tokenMatcher.nextMatches(.chordBegin) {
+                if let chord = try _matchChordValue() {
+                    elements.append(.chord(chord))
+                }
+            } else if let graceNote = try _matchGraceNote() {
+                elements.append(.note(graceNote))
+            } else {
+                break
+            }
         }
 
         try _readMustMatch(.graceNotesEnd)
 
-        guard let graceNotes = ABCGraceNotes(notes: graceNotes,
+        guard let graceNotes = ABCGraceNotes(elements: elements,
                                              isSlashed: hasSlash)
         else { return nil }
 

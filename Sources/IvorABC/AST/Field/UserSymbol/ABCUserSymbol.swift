@@ -17,12 +17,13 @@ public struct ABCUserSymbol {
 
     // MARK: Public Initializers
 
-    /// Creates a new user symbol mapping, or `nil` if `shorthand` is `.` (which cannot
-    /// be redefined).
+    /// Creates a new user symbol mapping, or `nil` if `shorthand` is `.` (which
+    /// cannot be redefined).
     ///
     /// - Parameter shorthand:   The shorthand character being mapped.
-    /// - Parameter definition:  The decoration or annotation the shorthand maps to,
-    ///                          or `nil` to de-assign the shorthand (making it undefined).
+    /// - Parameter definition:  The decoration or annotation the shorthand maps
+    ///                          to, or `nil` to de-assign the shorthand (making
+    ///                          it undefined).
     public init?(shorthand: ABCShorthand,
                  definition: Definition?) {
         guard Self._isValid(shorthand, definition)
@@ -34,7 +35,8 @@ public struct ABCUserSymbol {
 
     // MARK: Public Instance Properties
 
-    /// What this shorthand maps to, or `nil` if the shorthand has been de-assigned.
+    /// What this shorthand maps to, or `nil` if the shorthand has been
+    /// de-assigned.
     public let definition: Definition?
 
     /// The shorthand character being mapped.

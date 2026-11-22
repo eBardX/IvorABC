@@ -7,12 +7,12 @@ public struct ABCAnnotation {
 
     // MARK: Public Initializers
 
-    /// Creates a new annotation.
+    /// Creates a new annotation, or `nil` if `text` is empty.
     ///
-    /// - Parameter placement: The placement of the annotation relative to the
-    ///                        staff.
-    /// - Parameter text:      The annotation text, without the surrounding quotes
-    ///                        or placement prefix.
+    /// - Parameter placement:  The placement of the annotation relative to the
+    ///                         staff.
+    /// - Parameter text:       The annotation text, without the surrounding
+    ///                         quotes or placement prefix. Must not be empty.
     public init?(placement: Placement,
                  text: String) {
         guard Self._isValid(placement, text)

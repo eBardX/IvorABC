@@ -7,11 +7,11 @@ public struct ABCTune {
 
     // MARK: Public Initializers
 
-    /// Creates a new tune with the provided header and body, or returns `nil` if
-    /// `header` is empty.
+    /// Creates a new tune with the provided header and body, or returns `nil`
+    /// if `header` is empty.
     ///
-    /// - Parameter header: The entries that make up the tune header.
-    /// - Parameter body:   The entries that make up the tune body.
+    /// - Parameter header:  The entries that make up the tune header.
+    /// - Parameter body:    The entries that make up the tune body.
     public init?(header: [ABCHeaderEntry],
                  body: [ABCBodyEntry]) {
         guard Self._isValid(header, body)

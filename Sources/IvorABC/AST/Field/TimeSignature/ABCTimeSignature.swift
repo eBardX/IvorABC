@@ -27,7 +27,8 @@ extension ABCTimeSignature {
     // MARK: Public Instance Properties
 
     /// A Boolean value indicating whether this time signature is a compound
-    /// meter (i.e. beats subdivide into three), such as 6/8, 9/8, 12/8, or 15/8.
+    /// meter (i.e. beats subdivide into three), such as 6/8, 9/8, 12/8, or
+    /// 15/8.
     public var isCompound: Bool {
         guard case let .standard(meter) = self
         else { return false }

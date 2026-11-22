@@ -54,9 +54,9 @@ public enum ABCSymbol {
 
     /// A typesetting spacer (`y`, §6.1.2).
     ///
-    /// The associated ``ABCLength`` value is the written length of the spacer (a
-    /// multiplier of the unit note length). A length modifier on `y` is not part
-    /// of the ABC 2.1 spec but is widely supported as an extension.
+    /// The associated ``ABCLength`` value is the written length of the spacer
+    /// (a multiplier of the unit note length). A length modifier on `y` is not
+    /// part of the ABC 2.1 spec but is widely supported as an extension.
     case spacer(ABCLength)
 
     /// A tuplet specification (§4.13).

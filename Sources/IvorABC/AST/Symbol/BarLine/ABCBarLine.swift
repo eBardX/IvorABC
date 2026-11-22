@@ -17,15 +17,15 @@ public struct ABCBarLine {
     /// - `kind` is `.repeat` but both play counts equal `1` (no actual
     ///   repeat).
     ///
-    /// - Parameter kind:               The kind of bar line.
-    /// - Parameter precedingPlayCount: How many times the section before this
-    ///                                 bar line is played in total. Defaults
-    ///                                 to `1`.
-    /// - Parameter followingPlayCount: How many times the section after this
-    ///                                 bar line is played in total. Defaults
-    ///                                 to `1`.
-    /// - Parameter isDotted:           Whether this is a dotted bar line.
-    ///                                 Defaults to `false`.
+    /// - Parameter kind:                The kind of bar line.
+    /// - Parameter precedingPlayCount:  How many times the section before this
+    ///                                  bar line is played in total. Defaults
+    ///                                  to `1`.
+    /// - Parameter followingPlayCount:  How many times the section after this
+    ///                                  bar line is played in total. Defaults
+    ///                                  to `1`.
+    /// - Parameter isDotted:            Whether this is a dotted bar line.
+    ///                                  Defaults to `false`.
     public init?(kind: Kind = .standard,
                  precedingPlayCount: PlayCount = 1,
                  followingPlayCount: PlayCount = 1,

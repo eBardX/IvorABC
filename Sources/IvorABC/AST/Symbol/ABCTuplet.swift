@@ -14,13 +14,13 @@ public struct ABCTuplet {
     /// the ABC standard. When given explicitly, `beatCount` and
     /// `affectedCount` must each be greater than zero.
     ///
-    /// - Parameter noteCount:     The number of notes in the tuplet group.
-    /// - Parameter beatCount:     The number of beats the group occupies, or
-    ///                            `nil` when not explicitly written in the
-    ///                            source.
-    /// - Parameter affectedCount: The number of notes the specification applies
-    ///                            to, or `nil` when not explicitly written in the
-    ///                            source.
+    /// - Parameter noteCount:      The number of notes in the tuplet group.
+    /// - Parameter beatCount:      The number of beats the group occupies, or
+    ///                             `nil` when not explicitly written in the
+    ///                             source.
+    /// - Parameter affectedCount:  The number of notes the specification
+    ///                             applies to, or `nil` when not explicitly
+    ///                             written in the source.
     public init?(noteCount: UInt,
                  beatCount: UInt? = nil,
                  affectedCount: UInt? = nil) {

@@ -147,12 +147,49 @@ extension ABCSymbolMatcherTests {
     }
 
     @Test
+    func matchSymbols_graceNotes_chordAndNote() throws {
+        let symbols = try matchSymbols("{[ce]d}c")
+        let chord = makeChord([makeNote(makePitch(.c, .omitted, 5), makeLength(1, 1)),
+                               makeNote(makePitch(.e, .omitted, 5), makeLength(1, 1))],
+                              makeLength(1, 1))
+        let expected: [ABCSymbol] = [.graceNotes(makeGraceNotes(elements: [.chord(chord),
+                                                                           .note(makeNote(makePitch(.d, .omitted, 5),
+                                                                                          makeLength(1, 1)))],
+                                                                false)),
+                                     .note(makeNote(makePitch(.c, .omitted, 5), makeLength(1, 1)))]
+
+        #expect(symbols == expected)
+    }
+
+    @Test
+    func matchSymbols_graceNotes_chordWithLength() throws {
+        let symbols = try matchSymbols("{[ce]2}c")
+
+        guard case let .graceNotes(graceNotes) = try #require(symbols.first),
+              case let .chord(chord) = try #require(graceNotes.elements.first)
+        else {
+            Issue.record("Expected .graceNotes holding a chord")
+            return
+        }
+
+        #expect(chord.length == makeLength(2, 1))
+        #expect(chord.notes.count == 2)
+    }
+
+    @Test(arguments: ["{z}c", "{cz}c", "{[ce]z}c", "{c|d}c"])
+    func matchSymbols_graceNotes_rejectsNonNotes(_ input: String) {
+        #expect(throws: ABCParser.Error.self) {
+            try matchSymbols(input)
+        }
+    }
+
+    @Test
     func matchSymbols_graceNotes_slash() throws {
         let symbols = try matchSymbols("{/C}")
 
         if case let .graceNotes(gn) = try #require(symbols.first) {
             #expect(gn.isSlashed)
-            #expect(gn.notes.count == 1)
+            #expect(gn.elements.count == 1)
         } else {
             Issue.record("Expected .graceNotes")
         }

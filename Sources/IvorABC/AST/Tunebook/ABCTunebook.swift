@@ -14,8 +14,8 @@ public struct ABCTunebook {
     /// Creates a new ABC 2.1 tunebook with the provided file header and tunes,
     /// or returns `nil` if `tunes` is empty.
     ///
-    /// - Parameter fileHeader: The entries that make up the file header.
-    /// - Parameter tunes:      The tunes contained in the file.
+    /// - Parameter fileHeader:  The entries that make up the file header.
+    /// - Parameter tunes:       The tunes contained in the file.
     public init?(fileHeader: [ABCHeaderEntry],
                  tunes: [ABCTune]) {
         guard Self._isValid(fileHeader, tunes)

@@ -12,7 +12,7 @@ public struct ABCSymbolLine {
 
     /// Creates a new symbol line with the given elements.
     ///
-    /// - Parameter elements: The positional elements.
+    /// - Parameter elements:  The positional elements.
     public init(elements: [Element]) {
         self.elements = elements
     }

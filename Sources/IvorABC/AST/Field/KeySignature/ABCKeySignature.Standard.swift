@@ -14,12 +14,13 @@ extension ABCKeySignature {
         ///
         /// `.explicit` mode is always accepted regardless of tonic.
         ///
-        /// - Parameter tonic:              The tonic note of the key signature.
-        /// - Parameter mode:               The mode of the key signature.
-        /// - Parameter extraAccidentals:   Extra accidentals to overlay on the key
-        ///                                 (e.g., `K:D Phr ^f`). Defaults to none.
-        /// - Parameter clef:               Optional clef and transposition properties.
-        ///                                 Defaults to `nil`.
+        /// - Parameter tonic:             The tonic note of the key signature.
+        /// - Parameter mode:              The mode of the key signature.
+        /// - Parameter extraAccidentals:  Extra accidentals to overlay on the
+        ///                                key (e.g., `K:D Phr ^f`). Defaults to
+        ///                                none.
+        /// - Parameter clef:              Optional clef and transposition
+        ///                                properties. Defaults to `nil`.
         public init?(tonic: Tonic,
                      mode: Mode,
                      extraAccidentals: [ExtraAccidental] = [],

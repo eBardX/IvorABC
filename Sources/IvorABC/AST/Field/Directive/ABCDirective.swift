@@ -2,7 +2,8 @@
 
 /// An ABC directive.
 ///
-/// See §11 (“Stylesheet directives and pseudo-comments”) of the ABC 2.1 standard.
+/// See §11 (“Stylesheet directives and pseudo-comments”) of the ABC 2.1
+/// standard.
 public struct ABCDirective {
 
     // MARK: Public Initializers
@@ -10,10 +11,10 @@ public struct ABCDirective {
     /// Creates a new directive with the provided name, value, and optional
     /// block content.
     ///
-    /// - Parameter name:    The name of the directive.
-    /// - Parameter value:   The value of the directive.
-    /// - Parameter content: The block content lines, or `nil` if this is not
-    ///                      a block directive.
+    /// - Parameter name:     The name of the directive.
+    /// - Parameter value:    The value of the directive.
+    /// - Parameter content:  The block content lines, or `nil` if this is not
+    ///                       a block directive.
     public init(name: Name,
                 value: String,
                 content: [String]? = nil) {

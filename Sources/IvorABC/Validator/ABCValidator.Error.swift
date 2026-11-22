@@ -12,7 +12,8 @@ extension ABCValidator {
         /// ``ABCValidator/validate(_:)`` was called on a tunebook whose
         /// ``ABCTunebook/isNormalized`` flag is `false`.
         ///
-        /// Call ``ABCNormalizer/normalize(_:)`` before ``ABCValidator/validate(_:)``.
+        /// Call ``ABCNormalizer/normalize(_:)`` before
+        /// ``ABCValidator/validate(_:)``.
         case notNormalized
     }
 }

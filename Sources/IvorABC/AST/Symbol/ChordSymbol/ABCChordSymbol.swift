@@ -9,9 +9,10 @@ public struct ABCChordSymbol {
 
     /// Creates a chord symbol.
     ///
-    /// - Parameter name:          The chord name (root and quality).
-    /// - Parameter bass:          The bass note for a slash chord, or `nil`.
-    /// - Parameter parenthesized: An optional secondary chord written in parentheses.
+    /// - Parameter name:           The chord name (root and quality).
+    /// - Parameter bass:           The bass note for a slash chord, or `nil`.
+    /// - Parameter parenthesized:  An optional secondary chord written in
+    ///                             parentheses.
     public init(name: Name,
                 bass: Root? = nil,
                 parenthesized: Name? = nil) {

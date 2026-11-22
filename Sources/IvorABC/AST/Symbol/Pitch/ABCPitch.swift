@@ -9,10 +9,10 @@ public struct ABCPitch {
 
     /// Creates a new pitch with the provided letter, accidental, and octave.
     ///
-    /// - Parameter letter:     The letter name of the pitch.
-    /// - Parameter accidental: The accidental of the pitch. Use `.omitted` when
-    ///                         no accidental was written in the source.
-    /// - Parameter octave:     The octave number of the pitch.
+    /// - Parameter letter:      The letter name of the pitch.
+    /// - Parameter accidental:  The accidental of the pitch. Use `.omitted`
+    ///                          when no accidental was written in the source.
+    /// - Parameter octave:      The octave number of the pitch.
     public init(letter: Letter,
                 accidental: Accidental,
                 octave: Octave) {

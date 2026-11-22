@@ -2,7 +2,8 @@
 
 /// A variant ending specification in ABC music notation.
 ///
-/// See §4.9 (“First and second repeats”) and §4.10 (“Variant endings”) of the ABC 2.1 standard.
+/// See §4.9 (“First and second repeats”) and §4.10 (“Variant endings”) of the
+/// ABC 2.1 standard.
 public struct ABCVariantEnding {
 
     // MARK: Public Initializers
@@ -10,9 +11,9 @@ public struct ABCVariantEnding {
     /// Creates a new variant ending with the given ending ranges, or `nil` if
     /// `endings` is empty or contains an ending number of zero.
     ///
-    /// - Parameter endings: The ending numbers this marker applies to, each a
-    ///                      range of consecutive ending numbers. Must not be
-    ///                      empty, and every ending number must be at least 1.
+    /// - Parameter endings:  The ending numbers this marker applies to, each a
+    ///                       range of consecutive ending numbers. Must not be
+    ///                       empty, and every ending number must be at least 1.
     public init?(endings: [ClosedRange<UInt>]) {
         guard Self._isValid(endings)
         else { return nil }

@@ -4,20 +4,21 @@ extension ABCNormalizer {
 
     // MARK: Public Nested Types
 
-    /// A change applied when normalizing an ``ABCTunebook`` to the current ABC version.
+    /// A change applied when normalizing an ``ABCTunebook`` to the current ABC
+    /// version.
     public enum Change {
         /// A legacy ``ABCTempo/beatMultiplier`` was cleared from a tempo field.
         case clearedBeatMultiplier(ABCTempo, Int?)
 
-        /// A legacy `+name+` decoration was converted to the `!name!` form. The first associated
-        /// value is the original decoration.
+        /// A legacy `+name+` decoration was converted to the `!name!` form. The
+        /// first associated value is the original decoration.
         case convertedDecoration(ABCDecoration, Int?)
 
         /// A legacy directive was removed.
         case removedDirective(ABCDirective, Int?)
 
-        /// A legacy field was replaced. The first associated value is the original
-        /// field; the second is the replacement.
+        /// A legacy field was replaced. The first associated value is the
+        /// original field; the second is the replacement.
         case replacedField(ABCField, ABCField, Int?)
     }
 }

@@ -9,11 +9,11 @@ public struct ABCNote {
 
     /// Creates a new note with the provided pitch, length, and tie.
     ///
-    /// - Parameter pitch:  The pitch of the note.
-    /// - Parameter length: The written length of the note, expressed as a
-    ///                     multiplier of the unit note length (`L:`). A value of
-    ///                     `1/1` is a note written with no length modifier.
-    /// - Parameter tie:    The tie to the next note, or `nil` if not tied.
+    /// - Parameter pitch:   The pitch of the note.
+    /// - Parameter length:  The written length of the note, expressed as a
+    ///                      multiplier of the unit note length (`L:`). A value
+    ///                      of `1/1` is a note written with no length modifier.
+    /// - Parameter tie:     The tie to the next note, or `nil` if not tied.
     public init(pitch: ABCPitch,
                 length: ABCLength,
                 tie: ABCTie?) {

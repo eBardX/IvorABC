@@ -15,15 +15,15 @@ extension ABCAlignedWords.Segment {
     ///
     /// Valid syllable text must be non-empty and must contain no control
     /// characters.
-    public struct Syllable: StringRepresentable {
+    public struct Syllable {
 
         // MARK: Public Initializers
 
         /// Creates a new syllable value from the provided string, or `nil`
         /// if it is invalid.
         ///
-        /// - Parameter stringValue: The string to store. Must be non-empty
-        ///   and must contain no control characters.
+        /// - Parameter stringValue:  The string to store. Must be non-empty
+        ///                           and must contain no control characters.
         public init?(stringValue: String) {
             guard Self.isValid(stringValue)
             else { return nil }
@@ -47,11 +47,11 @@ extension ABCAlignedWords.Segment.Syllable {
     /// Returns a Boolean value indicating whether the given string is valid
     /// syllable text.
     ///
-    /// - Parameter stringValue: The string to validate.
+    /// - Parameter stringValue:  The string to validate.
     ///
-    /// - Returns: `true` if `stringValue` is non-empty and contains no
-    ///   control characters (C0 controls U+0000–U+001F, DEL U+007F, or
-    ///   C1 controls U+0080–U+009F).
+    /// - Returns:  `true` if `stringValue` is non-empty and contains no
+    ///             control characters (C0 controls U+0000–U+001F, DEL
+    ///             U+007F, or C1 controls U+0080–U+009F).
     public static func isValid(_ stringValue: String) -> Bool {
         !stringValue.isEmpty
         && stringValue.unicodeScalars.allSatisfy {
@@ -60,4 +60,9 @@ extension ABCAlignedWords.Segment.Syllable {
             && ($0.value < 0x80 || $0.value > 0x9f)
         }
     }
+}
+
+// MARK: - StringRepresentable
+
+extension ABCAlignedWords.Segment.Syllable: StringRepresentable {
 }

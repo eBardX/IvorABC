@@ -17,8 +17,10 @@ public struct ABCMacro {
 
     /// Creates a new macro definition, or `nil` if any parameter is invalid.
     ///
-    /// - Parameter target:      The target pattern (left-hand side of `=`); must be 1–31 characters.
-    /// - Parameter replacement: The replacement string (right-hand side of `=`); must be 1–200 characters.
+    /// - Parameter target:       The target pattern (left-hand side of `=`);
+    ///                           must be 1–31 characters.
+    /// - Parameter replacement:  The replacement string (right-hand side of
+    ///                           `=`); must be 1–200 characters.
     public init?(target: String,
                  replacement: String) {
         guard Self._isValid(target, replacement)

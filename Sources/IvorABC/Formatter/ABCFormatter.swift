@@ -20,7 +20,7 @@ extension ABCFormatter {
 
     /// Formats the provided tunebook as ABC 2.1-compliant UTF-8 data.
     ///
-    /// - Parameter tunebook:   The tunebook to format.
+    /// - Parameter tunebook:  The tunebook to format.
     ///
     /// - Returns:  The UTF-8 encoded ABC representation of the tunebook.
     ///

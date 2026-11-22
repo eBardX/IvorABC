@@ -10,10 +10,12 @@ public struct ABCChord {
     /// Creates a new chord with the provided notes, length, and tie, or
     /// `nil` if `notes` is empty.
     ///
-    /// - Parameter notes:  The notes in the chord. Must not be empty.
-    /// - Parameter length: The chord-level written length (written after the
-    ///                     closing `]`), as a multiplier of the unit note length.
-    /// - Parameter tie:    The tie to the next chord or note, or `nil` if not tied.
+    /// - Parameter notes:   The notes in the chord. Must not be empty.
+    /// - Parameter length:  The chord-level written length (written after the
+    ///                      closing `]`), as a multiplier of the unit note
+    ///                      length.
+    /// - Parameter tie:     The tie to the next chord or note, or `nil` if not
+    ///                      tied.
     public init?(notes: [ABCNote],
                  length: ABCLength,
                  tie: ABCTie?) {

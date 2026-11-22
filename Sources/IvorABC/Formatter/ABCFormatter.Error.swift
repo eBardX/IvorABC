@@ -11,7 +11,8 @@ extension ABCFormatter {
         /// ``ABCFormatter/format(_:)`` was called on a tunebook whose
         /// ``ABCTunebook/isValidated`` flag is `false`.
         ///
-        /// Call ``ABCValidator/validate(_:)`` before ``ABCFormatter/format(_:)``.
+        /// Call ``ABCValidator/validate(_:)`` before
+        /// ``ABCFormatter/format(_:)``.
         case notValidated
     }
 }

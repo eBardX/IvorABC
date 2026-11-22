@@ -3,10 +3,10 @@
 /// An ABC decoration.
 ///
 /// Decorations appear in a tune body as longhand (`!name!`) or legacy longhand
-/// (`+name+`). The ``name`` property holds the decoration name without delimiters.
-/// The ``dialect`` property records the active delimiter dialect: ``Dialect/bang``
-/// for `!name!` (the ABC 2.1 default), ``Dialect/plus`` for `+name+` (the legacy
-/// form enabled by `I:decoration +`).
+/// (`+name+`). The ``name`` property holds the decoration name without
+/// delimiters. The ``dialect`` property records the active delimiter dialect:
+/// ``Dialect/bang`` for `!name!` (the ABC 2.1 default), ``Dialect/plus`` for
+/// `+name+` (the legacy form enabled by `I:decoration +`).
 ///
 /// See §4.14 (“Decorations”) of the ABC 2.1 standard.
 public struct ABCDecoration {
@@ -16,8 +16,8 @@ public struct ABCDecoration {
     /// Creates a new decoration with the ``Dialect/bang`` dialect, or `nil` if
     /// `name` fails validation.
     ///
-    /// - Parameter name: The decoration name (without delimiters), e.g.
-    ///                   `ABCDecoration.Name("roll")`.
+    /// - Parameter name:  The decoration name (without delimiters), e.g.
+    ///                    `ABCDecoration.Name("roll")`.
     public init?(name: Name) {
         self.init(name: name,
                   dialect: .bang)
@@ -25,9 +25,10 @@ public struct ABCDecoration {
 
     // MARK: Public Instance Properties
 
-    /// The delimiter dialect for this decoration: ``Dialect/bang`` (`!name!`) or
-    /// ``Dialect/plus`` (`+name+`). Always ``Dialect/bang`` for directly-constructed
-    /// decorations; may be ``Dialect/plus`` for decorations produced by the parser.
+    /// The delimiter dialect for this decoration: ``Dialect/bang`` (`!name!`)
+    /// or ``Dialect/plus`` (`+name+`). Always ``Dialect/bang`` for
+    /// directly-constructed decorations; may be ``Dialect/plus`` for
+    /// decorations produced by the parser.
     public let dialect: Dialect
 
     /// The decoration name, without delimiters.
@@ -74,9 +75,9 @@ extension ABCDecoration: Equatable {
 
     /// Returns a Boolean value indicating whether two decorations are equal.
     ///
-    /// Two decorations are equal when their ``name`` values match; ``dialect`` is
-    /// intentionally excluded because it is a formatting detail rather than part of
-    /// the decoration’s identity.
+    /// Two decorations are equal when their ``name`` values match; ``dialect``
+    /// is intentionally excluded because it is a formatting detail rather than
+    /// part of the decoration’s identity.
     public static func == (lhs: Self,
                            rhs: Self) -> Bool {
         lhs.name == rhs.name
