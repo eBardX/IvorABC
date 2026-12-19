@@ -41,7 +41,7 @@ internal func parseLength(_ tidyInput: Substring) -> ABCLength? {
     else { return nil }
 
     //
-    // <decUInteger>? "/" ( <decUInteger>? | "/"{2,6} )
+    // <decUInteger>? "/" ( <decUInteger>? | "/"{2,9} )
     //
     let result = tidyInput.splitBeforeFirst("/")
 

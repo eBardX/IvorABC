@@ -274,6 +274,21 @@ extension ABCSymbolTokenizerTests {
         #expect(tokens[0].kind == .overlay)
     }
 
+    // Every power of two a length can be divided by, as the formatter writes it.
+    @Test(arguments: 1...9)
+    func tokenize_repeatedSlashes_formattedLength(count: Int) throws {
+        let text = formatLength(makeLength(1, 1 << UInt(count)))
+
+        #expect(text == String(repeating: "/", count: count))
+
+        for symbol in ["z", "C", "[CE]"] {
+            let tokens = try ABCSymbolTokenizer(tracing: .silent).tokenize(symbol + text)
+
+            #expect(tokens.last.map { String($0.value).hasSuffix(text) } == true)
+            #expect(tokens.count == (symbol == "[CE]" ? 5 : 1))
+        }
+    }
+
     @Test
     func tokenize_rest_multiMeasure() throws {
         let tokenizer = ABCSymbolTokenizer(tracing: .silent)

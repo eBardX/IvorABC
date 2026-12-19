@@ -238,6 +238,7 @@ extension ABCSymbolTokenizer {
         }
     }
 
+    // Nine slashes are the shortest length there is, 1/512 (see `ABCLength`).
     private nonisolated(unsafe) static let length = Regex {
         ChoiceOf {
             Regex {
@@ -249,7 +250,7 @@ extension ABCSymbolTokenizer {
                         "/"
                         uinteger
                     }
-                    Repeat(1...7) {
+                    Repeat(1...9) {
                         "/"
                     }
                 }
