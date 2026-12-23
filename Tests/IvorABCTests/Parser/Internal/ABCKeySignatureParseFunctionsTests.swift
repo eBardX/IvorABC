@@ -11,6 +11,54 @@ struct ABCKeySignatureParseFunctionsTests {
 
 extension ABCKeySignatureParseFunctionsTests {
     @Test
+    func isBareClefNameToken_false() {
+        #expect(!isBareClefNameToken(""))
+        #expect(!isBareClefNameToken("major"))
+        #expect(!isBareClefNameToken("none"))
+    }
+
+    @Test
+    func isBareClefNameToken_true() {
+        #expect(isBareClefNameToken("bass-8"))
+        #expect(isBareClefNameToken("perc"))
+        #expect(isBareClefNameToken("treble1+8"))
+    }
+
+    @Test
+    func parseClef_failure() {
+        let tokens: [Substring] = ["bogus",
+                                   "bogus=1",
+                                   "clef=bass9",
+                                   "m=",
+                                   "m=C,,,,,",
+                                   "m=cx",
+                                   "m=h",
+                                   "octave=x",
+                                   "stafflines=x",
+                                   "transpose=x"]
+
+        for token in tokens {
+            #expect(parseClef(bareClefToken: nil, propertyTokens: [token]) == nil, "\(token)")
+        }
+    }
+
+    @Test
+    func parseClef_success() {
+        #expect(parseClef(bareClefToken: "treble1+8", propertyTokens: [])
+            == ABCClef(name: .treble, line: 1, ottava: .alta))
+        #expect(parseClef(bareClefToken: nil,
+                          propertyTokens: ["clef=bass-8", "middle=D,", "octave=1", "stafflines=4", "transpose=-2"])
+            == ABCClef(name: .bass,
+                       ottava: .bassa,
+                       middle: ABCClef.Middle(letter: .d, octave: 3),
+                       transpose: -2,
+                       octave: 1,
+                       stafflines: 4))
+        #expect(parseClef(bareClefToken: nil, propertyTokens: ["m=c'", "t=3"])
+            == ABCClef(middle: ABCClef.Middle(letter: .c, octave: 6), transpose: 3))
+    }
+
+    @Test
     func parseKeySignature_clef() throws {
         let bassClef = try #require(ABCClef(name: "bass"))
         let percClef = try #require(ABCClef(name: "perc"))
@@ -66,6 +114,15 @@ extension ABCKeySignatureParseFunctionsTests {
         #expect(parseKeySignature("C# neutral") == nil)
         #expect(parseKeySignature("G clef=bass unknown=x") == nil)
         #expect(parseKeySignature("G transpose=abc") == nil)
+    }
+
+    @Test
+    func parseKeySignature_invalidParts() {
+        #expect(parseKeySignature("C bogus") == nil)
+        #expect(parseKeySignature("C ^f ^f") == nil)
+        #expect(parseKeySignature("C ^h") == nil)
+        #expect(parseKeySignature("C octave=x") == nil)
+        #expect(parseKeySignature("H") == nil)
     }
 
     @Test

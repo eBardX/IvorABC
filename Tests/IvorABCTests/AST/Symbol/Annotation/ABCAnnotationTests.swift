@@ -40,4 +40,9 @@ extension ABCAnnotationTests {
         #expect(annotation.placement == .right)
         #expect(annotation.text == "sfz")
     }
+
+    @Test
+    func init_withEmptyTextReturnsNil() {
+        #expect(ABCAnnotation(placement: .above, text: "") == nil)
+    }
 }

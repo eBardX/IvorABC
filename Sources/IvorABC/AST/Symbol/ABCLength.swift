@@ -22,12 +22,14 @@ public struct ABCLength {
     // MARK: Public Initializers
 
     /// Creates a new length with the provided numerator and denominator,
-    /// reduced to its simplest form, or `nil` if either is zero.
+    /// reduced to its simplest form, or `nil` if the numerator is zero or the
+    /// denominator is not a power of 2 in the range 1...512.
     ///
     /// - Parameter numerator:    The numerator of the length multiplier. Must
     ///                           be greater than zero.
     /// - Parameter denominator:  The denominator of the length multiplier. Must
-    ///                           be greater than zero.
+    ///                           be a power of 2 in the range 1...512. Defaults
+    ///                           to `1`.
     public init?(numerator: UInt,
                  denominator: UInt = 1) {
         guard Self._isValid(numerator, denominator)

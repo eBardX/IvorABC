@@ -182,4 +182,9 @@ extension ABCClefTests {
         #expect(above.ottava == .alta)
         #expect(below.ottava == .bassa)
     }
+
+    @Test
+    func init_withNoStafflinesReturnsNil() {
+        #expect(ABCClef(stafflines: 0) == nil)
+    }
 }

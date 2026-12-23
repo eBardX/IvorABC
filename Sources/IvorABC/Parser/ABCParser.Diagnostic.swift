@@ -4,20 +4,10 @@ extension ABCParser {
 
     // MARK: Public Nested Types
 
-    /// A diagnostic message produced by ``ABCParser`` during loose-mode
-    /// recovery, or for a deprecated form accepted regardless of the parsing
-    /// mode.
+    /// A note about content that ``ABCParser`` lost, or had to guess at.
+    ///
+    /// A deprecated form that is read in full is not reported.
     public enum Diagnostic {
-        /// A deprecated field was accepted in loose policy mode. The
-        /// associated value is the field that was accepted.
-        case deprecatedField(ABCField)
-
-        /// A `Q:` field used a deprecated tempo form — either a bare-integer
-        /// (e.g. `Q:120`) or the `Q:C=rate` / `Q:Cn=rate` beat-unit form. The
-        /// associated value is the tempo that was parsed from the deprecated
-        /// form.
-        case deprecatedTempo(ABCTempo)
-
         /// A subsequent `%%abc-charset` or `I:abc-charset` directive was
         /// ignored because an earlier directive (or a UTF-8 BOM) already
         /// established the character encoding. The associated value is the
@@ -25,7 +15,9 @@ extension ABCParser {
         case duplicateCharset(String)
 
         /// The input began with a non-UTF-8 byte order mark; the BOM was
-        /// stripped and the content is treated as ISO-8859-1.
+        /// stripped and had no effect on how the content was decoded. The
+        /// encoding still comes from the declared charset or version, and is
+        /// ISO-8859-1 if neither determines it.
         case ignoredByteOrderMark
 
         /// The declared encoding could not decode the file content; the content
@@ -37,6 +29,11 @@ extension ABCParser {
         /// number. The associated value is the raw version string that was
         /// encountered.
         case malformedVersion(String)
+
+        /// A line was skipped because of where it was: a `+:` with no field to
+        /// continue, or text or music outside any tune. The associated value
+        /// is the text of the skipped line.
+        case misplacedLine(String)
 
         /// A `%%abc-charset` or `I:abc-charset` directive named a charset that
         /// is not recognized; the content is treated as ISO-8859-1. The
@@ -64,23 +61,20 @@ extension ABCParser.Diagnostic {
     /// A human-readable description of this diagnostic.
     public var message: String {
         switch self {
-        case let .deprecatedField(field):
-            "Deprecated field ‘\(field)’ accepted in loose parsing mode"
-
-        case let .deprecatedTempo(tempo):
-            "Deprecated tempo form; rate ‘\(tempo.rate.map { "\($0)" } ?? "unspecified")’ was accepted"
-
         case let .duplicateCharset(name):
             "Charset ‘\(name)’ was ignored; an earlier charset directive takes precedence"
 
         case .ignoredByteOrderMark:
-            "Non-UTF-8 byte order mark was ignored; treating content as ISO-8859-1"
+            "Non-UTF-8 byte order mark was ignored; it had no effect on how the content was decoded"
 
         case .invalidUTF8:
             "Declared encoding could not decode the file content; falling back to ISO-8859-1"
 
         case let .malformedVersion(raw):
             "Malformed version string ‘\(raw)’; version is treated as unspecified"
+
+        case let .misplacedLine(line):
+            "Misplaced line skipped: ‘\(line)’"
 
         case let .unrecognizedCharset(name):
             "Unrecognized charset ‘\(name)’; falling back to ISO-8859-1"

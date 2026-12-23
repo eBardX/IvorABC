@@ -10,6 +10,13 @@ struct ABCTimeSignatureStandardMeterTests {
 
 extension ABCTimeSignatureStandardMeterTests {
     @Test
+    func doubleValue() throws {
+        let meter = try #require(ABCTimeSignature.StandardMeter(numerator: 3, denominator: 4))
+
+        #expect(meter.doubleValue == 0.75)
+    }
+
+    @Test
     func init_storesValues() throws {
         let meter = try #require(ABCTimeSignature.StandardMeter(numerator: 6,
                                                                 denominator: 4))

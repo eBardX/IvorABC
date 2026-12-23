@@ -437,6 +437,26 @@ extension ABCParserTests {
     }
 
     @Test
+    func parse_malformedInputsDoNotCrash() {
+        let expected: [(String, ABCParser.Error)] = [("P:A18446744073709551615\nK:C\nC", .invalidPartSequence("A18446744073709551615")),
+                                                     ("U:T=\"\"\nK:C\nC", .invalidUserSymbol("T=\"\""))]
+
+        for (lines, error) in expected {
+            #expect(throws: error) {
+                try ABCParser().parse(Data("%abc-2.1\nX:1\nT:Test\n\(lines)\n".utf8))
+            }
+        }
+
+        #expect(throws: ABCParser.Error.self) {
+            try ABCParser().parse(Data("%abc-2.1\nX:1\nT:Test\nK:C\nC|3-1 D|\n".utf8))
+        }
+
+        #expect(throws: Never.self) {
+            try ABCParser().parse(Data("%abc-2.1\nX:1\nT:Test\nK:C\nC\ns:\"\"\n".utf8))
+        }
+    }
+
+    @Test
     func parse_minimalTune() throws {
         let input = "%abc-2.1\n\nX:1\nT:Test Tune\nK:C\nCDEF|GABc|\n"
         let data = Data(input.utf8)

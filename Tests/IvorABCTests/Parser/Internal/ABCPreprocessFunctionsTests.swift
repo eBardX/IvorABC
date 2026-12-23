@@ -11,6 +11,14 @@ struct ABCPreprocessFunctionsTests {
 
 extension ABCPreprocessFunctionsTests {
     @Test
+    func joinContinuationLines_joinsOnlyMusicLines() {
+        #expect(joinContinuationLines(["AB\\", "CD"]) == ["ABCD"])
+        #expect(joinContinuationLines(["AB\\"]) == ["AB"])
+        #expect(joinContinuationLines(["AB\\", "K:C"]) == ["AB", "K:C"])
+        #expect(joinContinuationLines(["T:a\\", "+:b"]) == ["T:a", "+:b"])
+    }
+
+    @Test
     func preprocess_bareFileID_noVersion_nilVersionNoDiagnostic() throws {
         // %abc with no dash is "unversioned" — not malformed
         let input = "%abc\nX:1\nT:Test\nK:C\nCDEF|\n"
@@ -94,6 +102,15 @@ extension ABCPreprocessFunctionsTests {
         #expect(diagnostics.isEmpty)
     }
 
+    @Test(arguments: ["\n", "\r", "\r\n"])
+    func preprocess_everyLineEnding_splitsAlike(_ lineEnding: String) throws {
+        let input = ["%abc-2.1", "X:1", "T:Test", "K:C", "CDEF\\", "GABc|", "", "X:2"].joined(separator: lineEnding)
+        let (lines, version, _) = try preprocess(Data(input.utf8))
+
+        #expect(lines == ["X:1", "T:Test", "K:C", "CDEFGABc|", "", "X:2"])
+        #expect(version == .v2_1)
+    }
+
     @Test
     func preprocess_fieldContinuation_latin1_joinedCorrectly() throws {
         // Continuation in Latin-1 encoded file (no version line → Latin-1)
@@ -164,6 +181,24 @@ extension ABCPreprocessFunctionsTests {
         #expect(titleLine?.contains("ş") == true)
     }
 
+    @Test(arguments: [("iso-8859-2", 0xb1, "ą"),
+                      ("iso-8859-3", 0xa1, "Ħ"),
+                      ("iso-8859-4", 0xb1, "ą"),
+                      ("iso-8859-5", 0xb0, "\u{0410}"),
+                      ("iso-8859-6", 0xc7, "\u{0627}"),
+                      ("iso-8859-7", 0xe1, "α"),
+                      ("iso-8859-8", 0xe0, "\u{05d0}"),
+                      ("latin6", 0xb1, "ą")] as [(String, UInt8, String)])
+    func preprocess_isoCharset_decodesHighByte(_ charset: String,
+                                               _ byte: UInt8,
+                                               _ expected: String) throws {
+        let data = Data("%%abc-charset \(charset)\nT:".utf8) + [byte]
+        let (lines, _, diagnostics) = try preprocess(data)
+
+        #expect(lines.last == "T:\(expected)")
+        #expect(diagnostics.isEmpty)
+    }
+
     @Test
     func preprocess_malformedDirectiveVersion_fallsBackToNil_emitsMalformedDiagnostic() throws {
         // No %abc line; %%abc-version has bad value → malformed, version nil
@@ -218,6 +253,17 @@ extension ABCPreprocessFunctionsTests {
         let (_, _, diagnostics) = try preprocess(data)
 
         #expect(diagnostics.contains(.ignoredByteOrderMark))
+    }
+
+    @Test(arguments: [[0x00, 0x00, 0xfe, 0xff],
+                      [0xfe, 0xff],
+                      [0xff, 0xfe],
+                      [0xff, 0xfe, 0x00, 0x00]] as [[UInt8]])
+    func preprocess_nonUTF8BOM_isStripped(_ byteOrderMark: [UInt8]) throws {
+        let (lines, _, diagnostics) = try preprocess(Data(byteOrderMark) + Data("X:1".utf8))
+
+        #expect(lines == ["X:1"])
+        #expect(diagnostics == [.ignoredByteOrderMark])
     }
 
     @Test
@@ -293,6 +339,15 @@ extension ABCPreprocessFunctionsTests {
 
         let titleLine = lines.first { $0.hasPrefix("T:") }
         #expect(titleLine == "T:Générale")
+    }
+
+    @Test
+    func preprocess_utf8BOM_overridesDeclaredCharsets() throws {
+        let data = Data([0xef, 0xbb, 0xbf]) + Data("%%abc-charset latin1\n%%abc-charset ascii\nT:é".utf8)
+        let (lines, _, diagnostics) = try preprocess(data)
+
+        #expect(lines.last == "T:é")
+        #expect(diagnostics == [.duplicateCharset("latin1"), .duplicateCharset("ascii")])
     }
 
     @Test

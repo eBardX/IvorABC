@@ -27,15 +27,17 @@ public struct ABCPartSequence {
     // MARK: Public Initializers
 
     /// Creates a new part sequence with the given items, or `nil` if `items` is
-    /// empty.
+    /// empty or expands to more than 10,000 parts.
     ///
     /// - Parameter items:  The top-level items in the sequence. Must be
-    ///                     non-empty.
+    ///                     non-empty, and must expand to at most 10,000 parts
+    ///                     once every repeat count is applied.
     public init?(items: [Item]) {
-        guard !items.isEmpty
+        guard !items.isEmpty,
+              let expansion = Self._expand(items)
         else { return nil }
 
-        self.expansion = Self._expand(items)
+        self.expansion = expansion
         self.items = items
     }
 
@@ -53,9 +55,8 @@ public struct ABCPartSequence {
     /// | `A2B(CD)3`  | `"AABCDCDCD"`   |
     /// | `A`         | `"A"`            |
     ///
-    /// A repeat count of zero silently contributes nothing to the expansion
-    /// (e.g. `A0` → `""`). The ABC standard does not define this case; treat
-    /// it as you see fit.
+    /// A repeat count is always at least `1`. The ABC standard does not define
+    /// a count of zero; the parser reads one as `1` (e.g. `A0` → `"A"`).
     ///
     /// The value is computed once during initialization and cached. Use
     /// ``items`` instead if you need the structured tree.
@@ -74,20 +75,48 @@ public struct ABCPartSequence {
 
 extension ABCPartSequence {
 
+    // MARK: Private Type Properties
+
+    // Repeat counts multiply when groups nest, so a few characters of input
+    // could otherwise demand an arbitrarily large expansion.
+    private static let maximumExpansionLength = 10_000
+
     // MARK: Private Type Methods
 
-    private static func _expand(_ items: [Item]) -> String {
-        items.map { item -> String in
-            switch item {
-            case let .group(children, count):
-                String(repeating: _expand(children),
-                       count: Int(count.uintValue))
+    // Returns `nil` if the expansion would exceed `maximumExpansionLength`.
+    private static func _expand(_ items: [Item]) -> String? {
+        var result = ""
 
-            case let .part(part, count):
-                String(repeating: formatPart(part),
-                       count: Int(count.uintValue))
+        for item in items {
+            let unit: String
+            let count: UInt
+
+            switch item {
+            case let .group(children, repeatCount):
+                guard let expandedChildren = _expand(children)
+                else { return nil }
+
+                unit = expandedChildren
+                count = repeatCount.uintValue
+
+            case let .part(part, repeatCount):
+                unit = formatPart(part)
+                count = repeatCount.uintValue
             }
-        }.joined()
+
+            guard !unit.isEmpty
+            else { continue }
+
+            let remainingLength = maximumExpansionLength - result.utf8.count
+
+            guard count <= UInt(remainingLength / unit.utf8.count)
+            else { return nil }
+
+            result += String(repeating: unit,
+                             count: Int(count))
+        }
+
+        return result
     }
 }
 

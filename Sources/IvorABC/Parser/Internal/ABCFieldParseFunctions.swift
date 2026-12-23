@@ -248,7 +248,12 @@ private func _parsePartItemRepeatCount(_ input: inout Substring) -> ABCPartSeque
         input = input.dropFirst()
     }
 
-    return UInt(digits).flatMap { ABCPartSequence.Item.RepeatCount(uintValue: $0) } ?? 1
+    guard !digits.isEmpty
+    else { return 1 }
+
+    // A count too large for `UInt` is clamped rather than read as 1, so that
+    // `ABCPartSequence` rejects it for exceeding the maximum expansion length.
+    return ABCPartSequence.Item.RepeatCount(uintValue: UInt(digits) ?? .max) ?? 1
 }
 
 private func _parsePartItems(_ input: inout Substring,

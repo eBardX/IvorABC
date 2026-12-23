@@ -184,7 +184,7 @@ internal func escapeAnnotationText(_ input: String) -> String {
 // result is safe to emit verbatim. Specifically:
 // - space → `~`
 // - `-` → `\-`
-// - `~` → `\~`
+// - `~` → `\u007e` (`\~` would combine with a following `a`, `n`, or `o`)
 // - `_`, `*`, `|` → `\_`, `\*`, `\|`
 // - `\` → `\\`
 // - `%` → `\%`
@@ -205,7 +205,7 @@ internal func escapeLyricsSyllable(_ input: String) -> String {
             result += "\\-"
 
         case "~":
-            result += "\\~"
+            result += _unicodeEscape(ch)
 
         case "_":
             result += "\\_"

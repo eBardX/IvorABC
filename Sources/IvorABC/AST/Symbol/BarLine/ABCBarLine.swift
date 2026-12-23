@@ -44,7 +44,7 @@ public struct ABCBarLine {
 
     // MARK: Public Instance Properties
 
-    /// How many times the section after this bar line is played in total.
+    /// The number of times the section after this bar line is played in total.
     ///
     /// A value greater than `1` indicates a start-repeat (e.g. `|:` = `2`,
     /// `|::` = `3`). Only meaningful when ``kind`` is `.repeat`.
@@ -60,7 +60,7 @@ public struct ABCBarLine {
     /// The kind of bar line.
     public let kind: Kind
 
-    /// How many times the section before this bar line is played in total.
+    /// The number of times the section before this bar line is played in total.
     ///
     /// A value greater than `1` indicates an end-repeat (e.g. `:|` = `2`,
     /// `::|` = `3`). Only meaningful when ``kind`` is `.repeat`.

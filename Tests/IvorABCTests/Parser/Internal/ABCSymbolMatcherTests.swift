@@ -11,6 +11,11 @@ struct ABCSymbolMatcherTests {
 
 extension ABCSymbolMatcherTests {
     @Test
+    func matchSymbols_annotation() throws {
+        #expect(try matchSymbols("\"^a\"") == [.annotation(makeAnnotation(.above, "a"))])
+    }
+
+    @Test
     func matchSymbols_barLine() throws {
         let symbols = try matchSymbols("|")
 
@@ -31,6 +36,11 @@ extension ABCSymbolMatcherTests {
 
         #expect(symbols == [.barLine(makeBarLine()),
                             .variantEnding(makeVariantEnding([1...1, 3...5]))])
+    }
+
+    @Test
+    func matchSymbols_beamBreak_atEdges_isDropped() throws {
+        #expect(try matchSymbols(" C ") == [.note(makeNote(makePitch(.c, .omitted, 4), makeLength(1)))])
     }
 
     @Test
@@ -74,6 +84,13 @@ extension ABCSymbolMatcherTests {
         let expected: [ABCSymbol] = [.chord(makeChord(notes, makeLength(1, 1)))]
 
         #expect(symbols == expected)
+    }
+
+    @Test
+    func matchSymbols_chord_dottedTie() throws {
+        let note = makeNote(makePitch(.c, .omitted, 4), makeLength(1))
+
+        #expect(try matchSymbols("[C].-") == [.chord(makeChord([note], makeLength(1), .dotted))])
     }
 
     @Test
@@ -208,6 +225,12 @@ extension ABCSymbolMatcherTests {
     }
 
     @Test
+    func matchSymbols_inlineField_part() throws {
+        #expect(try matchSymbols("[P:A]") == [.inlineField(.part(.a))])
+        #expect(try matchSymbols("[P:AB]") == [.inlineField(.parts(makePartSequence([makePart(.a), makePart(.b)])))])
+    }
+
+    @Test
     func matchSymbols_note_uppercase() throws {
         let symbols = try matchSymbols("C")
 
@@ -222,6 +245,13 @@ extension ABCSymbolMatcherTests {
         let symbols = try matchSymbols("&")
 
         #expect(symbols == [.overlay])
+    }
+
+    @Test
+    func matchSymbols_rest_invalidMeasureCount_throws() {
+        #expect(throws: ABCParser.Error.invalidRest("Z/2")) {
+            try matchSymbols("Z/2")
+        }
     }
 
     @Test
@@ -336,6 +366,15 @@ extension ABCSymbolMatcherTests {
         let symbols = try matchSymbols("(3:2:4")
 
         #expect(symbols == [.tuplet(makeTuplet(3, 2, 4))])
+    }
+
+    @Test
+    func matchSymbols_unbalancedDelimiter_throws() {
+        for input in ["[C", "]", "{c", "}"] {
+            #expect(throws: ABCParser.Error.self, "\(input)") {
+                try matchSymbols(input)
+            }
+        }
     }
 
     @Test

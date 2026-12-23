@@ -30,6 +30,21 @@ extension ABCKeySignatureModeTests {
     }
 
     @Test
+    func effectiveMode_alias_resolvesToCanonicalMode() {
+        #expect(ABCKeySignature.Mode.effectiveMode(for: .aeolian) == .minor)
+        #expect(ABCKeySignature.Mode.effectiveMode(for: .ionian) == .major)
+    }
+
+    @Test
+    func effectiveMode_otherModes_areUnchanged() {
+        let modes: [ABCKeySignature.Mode] = [.dorian, .explicit, .locrian, .lydian, .major, .minor, .mixolydian, .phrygian]
+
+        for mode in modes {
+            #expect(ABCKeySignature.Mode.effectiveMode(for: mode) == mode)
+        }
+    }
+
+    @Test
     func equality() {
         #expect(ABCKeySignature.Mode.major == .major)
         #expect(ABCKeySignature.Mode.minor == .minor)

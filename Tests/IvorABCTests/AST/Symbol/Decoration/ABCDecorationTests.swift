@@ -27,6 +27,12 @@ extension ABCDecorationTests {
     }
 
     @Test
+    func init_plusDialectWithPlusInNameReturnsNil() {
+        #expect(ABCDecoration(name: "+", dialect: .plus) == nil)
+        #expect(ABCDecoration(name: "+", dialect: .bang) != nil)
+    }
+
+    @Test
     func init_storesProperties() {
         let decoration = makeDecoration("roll")
 

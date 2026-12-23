@@ -11,6 +11,11 @@ struct ABCVoiceTests {
 
 extension ABCVoiceTests {
     @Test
+    func init_withEmptyPropertyKeyReturnsNil() {
+        #expect(ABCVoice(id: "1", properties: ["": "x"]) == nil)
+    }
+
+    @Test
     func name_fromName() {
         let voice = makeVoice("1", ["name": "Soprano"])
 

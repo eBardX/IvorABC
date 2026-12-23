@@ -7,7 +7,32 @@ internal import Foundation
 
 internal typealias PreprocessResult = (lines: [Substring], version: ABCVersion?, diagnostics: [ABCParser.Diagnostic])
 
-// MARK: Internal Functions
+// MARK: Private Types
+
+private struct PreScanResult {
+
+    // MARK: Fileprivate Initializers
+
+    fileprivate init() {
+        self.charsetName = nil
+        self.directiveRawVersionString = nil
+        self.directiveVersion = nil
+        self.duplicateCharsetNames = []
+        self.fileIDRawVersionString = nil
+        self.fileIDVersion = nil
+    }
+
+    // MARK: Fileprivate Instance Properties
+
+    fileprivate var charsetName: String?
+    fileprivate var directiveRawVersionString: String?
+    fileprivate var directiveVersion: ABCVersion?
+    fileprivate var duplicateCharsetNames: [String]
+    fileprivate var fileIDRawVersionString: String?
+    fileprivate var fileIDVersion: ABCVersion?
+}
+
+// MARK: - Internal Functions
 
 internal func joinContinuationLines(_ rawLines: [Substring]) -> [Substring] {
     var result: [Substring] = []
@@ -61,8 +86,7 @@ internal func preprocess(_ data: Data) throws(ABCParser.Error) -> PreprocessResu
 
     let provisional = _provisionalDecode(strippedData)
 
-    let rawLines = provisional.split(separator: /\n|(?:\r\n?)/,
-                                     omittingEmptySubsequences: false)
+    let rawLines = _splitLines(provisional)
 
     let prescan = _preScanLines(rawLines)
     let version = prescan.fileIDVersion ?? prescan.directiveVersion
@@ -102,8 +126,7 @@ internal func preprocess(_ data: Data) throws(ABCParser.Error) -> PreprocessResu
     }
 
     var bodyLines = if finalString != provisional {
-        finalString.split(separator: /\n|(?:\r\n?)/,
-                          omittingEmptySubsequences: false)
+        _splitLines(finalString)
     } else {
         rawLines
     }
@@ -115,32 +138,7 @@ internal func preprocess(_ data: Data) throws(ABCParser.Error) -> PreprocessResu
     return (joinContinuationLines(bodyLines), version, diagnostics)
 }
 
-// MARK: Private Types
-
-private struct PreScanResult {
-
-    // MARK: Fileprivate Initializers
-
-    fileprivate init() {
-        self.charsetName = nil
-        self.directiveRawVersionString = nil
-        self.directiveVersion = nil
-        self.duplicateCharsetNames = []
-        self.fileIDRawVersionString = nil
-        self.fileIDVersion = nil
-    }
-
-    // MARK: Fileprivate Instance Properties
-
-    fileprivate var charsetName: String?
-    fileprivate var directiveRawVersionString: String?
-    fileprivate var directiveVersion: ABCVersion?
-    fileprivate var duplicateCharsetNames: [String]
-    fileprivate var fileIDRawVersionString: String?
-    fileprivate var fileIDVersion: ABCVersion?
-}
-
-// MARK: Private Functions
+// MARK: - Private Functions
 
 private func _cfStringEncoding(_ rawValue: UInt32) -> String.Encoding {
     String.Encoding(rawValue: CFStringConvertEncodingToNSStringEncoding(CFStringEncoding(rawValue)))
@@ -187,6 +185,15 @@ private func _parseDirectiveContent(_ rest: Substring,
     let value = String(valueSlice)
 
     switch name {
+    case "abc-charset":
+        if !value.isEmpty {
+            if result.charsetName == nil {
+                result.charsetName = value
+            } else {
+                result.duplicateCharsetNames.append(value)
+            }
+        }
+
     case "abc-version":
         if result.directiveVersion == nil {
             if let parsed = _parseVersionString(Substring(value)) {
@@ -194,15 +201,6 @@ private func _parseDirectiveContent(_ rest: Substring,
             } else if !value.isEmpty,
                       result.directiveRawVersionString == nil {
                 result.directiveRawVersionString = value
-            }
-        }
-
-    case "abc-charset":
-        if !value.isEmpty {
-            if result.charsetName == nil {
-                result.charsetName = value
-            } else {
-                result.duplicateCharsetNames.append(value)
             }
         }
 
@@ -293,6 +291,14 @@ private func _resolveCharset(hadUTF8BOM: Bool,
     }
 
     return .isoLatin1
+}
+
+// A Windows line ending, "\r\n", is one character, equal to neither "\n" nor
+// "\r".
+private func _splitLines(_ string: String) -> [Substring] {
+    string.split(omittingEmptySubsequences: false) {
+        $0 == "\n" || $0 == "\r" || $0 == "\r\n"
+    }
 }
 
 private func _stripBOM(_ data: Data) -> (data: Data, hadUTF8BOM: Bool, hadOtherBOM: Bool) {

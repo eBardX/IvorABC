@@ -64,6 +64,28 @@ extension ABCPartSequenceTests {
     }
 
     @Test
+    func init_expansionAtMaximumLength() {
+        #expect(ABCPartSequence(items: [makePart(.a, 10_000)])?.expansion.count == 10_000)
+        #expect(ABCPartSequence(items: [makePart(.a, 10_000), makePart(.b)]) == nil)
+    }
+
+    @Test
+    func init_hugeRepeatCountOfEmptyGroupExpandsToNothing() {
+        #expect(ABCPartSequence(items: [makePartGroup([], 18_446_744_073_709_551_615)])?.expansion.isEmpty == true)
+    }
+
+    @Test
+    func init_oversizedExpansionReturnsNil() {
+        #expect(ABCPartSequence(items: [makePart(.a, 18_446_744_073_709_551_615)]) == nil)
+        #expect(ABCPartSequence(items: [makePartGroup([makePartGroup([makePart(.a, 999)], 999)], 999)]) == nil)
+    }
+
+    @Test
+    func init_withNoItemsReturnsNil() {
+        #expect(ABCPartSequence(items: []) == nil)
+    }
+
+    @Test
     func item_equality_crossCase() {
         #expect(makePart(.a, 1) != makePartGroup([makePart(.a)], 1))
     }

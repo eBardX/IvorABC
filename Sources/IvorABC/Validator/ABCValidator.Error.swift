@@ -6,7 +6,7 @@ extension ABCValidator {
 
     // MARK: Public Nested Types
 
-    /// An error thrown when a tunebook operation requires prior normalization.
+    /// An error that occurs when validating an ABC tunebook.
     public enum Error {
 
         /// ``ABCValidator/validate(_:)`` was called on a tunebook whose

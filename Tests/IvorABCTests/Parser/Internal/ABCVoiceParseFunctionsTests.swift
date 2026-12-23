@@ -25,6 +25,20 @@ extension ABCVoiceParseFunctionsTests {
     }
 
     @Test
+    func parseVoice_invalidParts() {
+        #expect(parseVoice("T-1") == nil)
+        #expect(parseVoice("T1 =x") == nil)
+        #expect(parseVoice("T1 name=") == nil)
+        #expect(parseVoice("T1 octave=x") == nil)
+    }
+
+    @Test
+    func parseVoice_quotedValue() {
+        #expect(parseVoice("T1 name=\"Tenor 1\" snm=T") == makeVoice("T1", ["name": "Tenor 1", "snm": "T"]))
+        #expect(parseVoice("T1 name=\"Tenor 1") == makeVoice("T1", ["name": "Tenor 1"]))
+    }
+
+    @Test
     func parseVoice_success() throws {
         let trebleClef = try #require(ABCClef(name: "treble"))
         let bassMidClef = try #require(ABCClef(name: "bass", middle: ABCClef.Middle(letter: .d, octave: 5)))

@@ -8,7 +8,9 @@ extension ABCParser {
 
     /// An error that occurs during parsing of ABC notation.
     public enum Error {
-        /// The input data could not be converted from UTF-8.
+        /// The input data could not be decoded using its declared character
+        /// encoding (UTF-8 by default). This error is thrown only when the
+        /// input declares ABC 2.1 or later.
         case dataConversionFailed
 
         /// The parser encountered a directive it could not parse.
@@ -50,10 +52,9 @@ extension ABCParser {
         ///
         /// Deprecated tempo forms — a bare-integer rate (e.g. `Q:120`) or the
         /// `Q:C=rate` / `Q:Cn=rate` beat-unit form — are not reported through
-        /// this error; they are accepted regardless of the declared version and
-        /// reported as ``ABCParser/Diagnostic/deprecatedTempo(_:)``. This error
-        /// is thrown only when the value is neither a valid tempo nor a
-        /// recoverable deprecated form.
+        /// this error; they are accepted regardless of the declared version.
+        /// This error is thrown only when the value is neither a valid tempo
+        /// nor a recoverable deprecated form.
         case invalidTempo(Substring)
 
         /// The parser encountered an invalid text value.
@@ -114,7 +115,7 @@ extension ABCParser.Error: EnhancedError {
     public var message: String {
         switch self {
         case .dataConversionFailed:
-            "Failed to convert UTF-8 data to string"
+            "Input data could not be decoded using its declared or default character encoding"
 
         case let .invalidDirective(value):
             "Invalid directive: ‘\(value)’"

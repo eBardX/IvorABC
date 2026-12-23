@@ -31,6 +31,25 @@ extension ABCFieldParseFunctionsTests {
     }
 
     @Test
+    func parseField_invalidValue_throwsSpecificError() {
+        let expected: [(Substring, ABCParser.Error)] = [("[C:x", .invalidField(true, "[C:x")),
+                                                        ("[X:1]", .invalidField(true, "[X:1]")),
+                                                        ("I:1bad", .invalidField(false, "I:1bad")),
+                                                        ("m:bogus", .invalidMacro("bogus")),
+                                                        ("M:bogus", .invalidTimeSignature("bogus")),
+                                                        ("P:1", .invalidPartSequence("1")),
+                                                        ("s:bogus", .invalidSymbolLine("bogus")),
+                                                        ("V:", .invalidVoice("")),
+                                                        ("X:0", .invalidRefNumber("0"))]
+
+        for (input, error) in expected {
+            #expect(throws: error) {
+                try parseField(input)
+            }
+        }
+    }
+
+    @Test
     func parseField_success() throws {
         try expectFieldIsAlignedWords(parseField("w:la la la"),
                                       makeAlignedWords([.syllable("la"), .syllable("la"), .syllable("la")]))
@@ -66,6 +85,33 @@ extension ABCFieldParseFunctionsTests {
     }
 
     @Test
+    func parsePartSequence_failure() {
+        #expect(parsePartSequence("") == nil)
+        #expect(parsePartSequence("(A") == nil)
+        #expect(parsePartSequence("A)") == nil)
+        #expect(parsePartSequence("2A") == nil)
+        #expect(parsePartSequence("a") == nil)
+    }
+
+    @Test
+    func parsePartSequence_hugeRepeatCountReturnsNil() {
+        #expect(parsePartSequence("A18446744073709551615") == nil)
+        #expect(parsePartSequence("A99999999999999999999999") == nil)
+    }
+
+    @Test
+    func parsePartSequence_success() {
+        #expect(parsePartSequence("A B") == makePartSequence([makePart(.a), makePart(.b)]))
+        #expect(parsePartSequence("A2(BC)3") == makePartSequence([makePart(.a, 2),
+                                                                  makePartGroup([makePart(.b), makePart(.c)], 3)]))
+    }
+
+    @Test
+    func parsePartSequence_zeroRepeatCountIsReadAsOne() {
+        #expect(parsePartSequence("A0")?.expansion == "A")
+    }
+
+    @Test
     func parseUnitNoteLength_failure() {
         #expect(parseUnitNoteLength("") == nil)
         #expect(parseUnitNoteLength("0") == nil)
@@ -97,6 +143,24 @@ extension ABCFieldParseFunctionsTests {
         #expect(parseUserSymbol("T = +nil+") == makeUserSymbol(.tUpper))
         #expect(parseUserSymbol("~=+none+") == makeUserSymbol(.tilde))
         #expect(parseUserSymbol("~ = +none+") == makeUserSymbol(.tilde))
+    }
+
+    @Test
+    func parseUserSymbol_decorationForms() {
+        #expect(parseUserSymbol("T=trill") == makeUserSymbol(.tUpper, makeDecoration("trill")))
+        #expect(parseUserSymbol("T=a b") == nil)
+
+        guard case let .decoration(decoration)? = parseUserSymbol("T=+trill+")?.definition
+        else { Issue.record("Expected .decoration"); return }
+
+        #expect(decoration == makeDecoration("trill"))
+        #expect(decoration.dialect == .plus)
+    }
+
+    @Test
+    func parseUserSymbol_emptyQuotesReturnsNil() {
+        #expect(parseUserSymbol("T=\"") == nil)
+        #expect(parseUserSymbol("T=\"\"") == nil)
     }
 
     @Test

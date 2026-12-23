@@ -5,12 +5,21 @@ internal import XestiTools
 
 internal struct ABCSymbolTokenizer {
 
+    // MARK: Internal Type Aliases
+
+    internal typealias BaseTokenizer = Tokenizer
+    internal typealias Token         = BaseTokenizer.Token
+
     // MARK: Internal Initializers
 
     internal init(tracing: Verbosity) {
         self.baseTokenizer = Tokenizer(rules: Self.rules,
                                        tracing: tracing)
     }
+
+    // MARK: Private Type Aliases
+
+    private typealias Rule = BaseTokenizer.Rule
 
     // MARK: Private Instance Properties
 
@@ -20,11 +29,6 @@ internal struct ABCSymbolTokenizer {
 // MARK: -
 
 extension ABCSymbolTokenizer {
-
-    // MARK: Internal Type Aliases
-
-    internal typealias BaseTokenizer = Tokenizer
-    internal typealias Token         = BaseTokenizer.Token
 
     // MARK: Internal Instance Properties
 
@@ -41,10 +45,6 @@ extension ABCSymbolTokenizer {
             throw ABCParser.Error.tokenizationFailed(error.message)
         }
     }
-
-    // MARK: Private Type Aliases
-
-    private typealias Rule = BaseTokenizer.Rule
 
     // MARK: Private Type Properties
 

@@ -8,9 +8,8 @@ private import XestiTools
 ///
 /// The parser derives its parse policy automatically from the declared version
 /// in the input: strict when the file declares ABC 2.1 or later, loose
-/// otherwise (including unversioned files). ``Diagnostic`` values emitted
-/// during loose recovery or for deprecated forms accepted in all stances are
-/// always included in the result.
+/// otherwise (including unversioned files). A ``Diagnostic`` value for each
+/// piece of content lost or guessed at is always included in the result.
 public struct ABCParser {
 
     // MARK: Public Initializers
@@ -33,7 +32,7 @@ extension ABCParser {
     ///
     /// - Returns:  A tuple containing the ``ABCTunebook`` parsed from `data`
     ///             and an array of ``Diagnostic`` values describing any
-    ///             recoveries or deprecated forms encountered.
+    ///             content lost or guessed at.
     ///
     /// - Throws:   ``Error`` if the data cannot be parsed.
     public func parse(_ data: Data) throws(Error) -> (ABCTunebook, [Diagnostic]) {

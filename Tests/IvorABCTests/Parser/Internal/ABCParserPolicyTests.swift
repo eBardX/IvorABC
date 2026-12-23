@@ -46,13 +46,13 @@ extension ABCParserPolicyTests {
     }
 
     @Test
-    func parse_deprecatedTempo_bareInteger_v21_emitsDiagnostic() throws {
+    func parse_deprecatedTempo_bareInteger_v21_emitsNoDiagnostic() throws {
         let input = "%abc-2.1\nX:1\nT:Test\nQ:120\nK:C\nCDEF|\n"
         let data = Data(input.utf8)
 
         let (_, diagnostics) = try ABCParser().parse(data)
 
-        #expect(diagnostics.contains { if case .deprecatedTempo = $0 { true } else { false } })
+        #expect(diagnostics.isEmpty)
     }
 
     @Test
@@ -75,13 +75,13 @@ extension ABCParserPolicyTests {
     }
 
     @Test
-    func parse_deprecatedTempo_cForm_v21_emitsDiagnostic() throws {
+    func parse_deprecatedTempo_cForm_v21_emitsNoDiagnostic() throws {
         let input = "%abc-2.1\nX:1\nT:Test\nL:1/8\nQ:C=120\nK:C\nCDEF|\n"
         let data = Data(input.utf8)
 
         let (_, diagnostics) = try ABCParser().parse(data)
 
-        #expect(diagnostics.contains { if case .deprecatedTempo = $0 { true } else { false } })
+        #expect(diagnostics.isEmpty)
     }
 
     @Test
@@ -126,13 +126,13 @@ extension ABCParserPolicyTests {
     }
 
     @Test
-    func parse_elemskip_loose_emitsDeprecatedFieldDiagnostic() throws {
+    func parse_elemskip_loose_emitsNoDiagnostic() throws {
         let input = "%abc-2.0\nX:1\nT:Test\nE:3\nK:C\nCDEF|\n"
         let data = Data(input.utf8)
 
         let (_, diagnostics) = try ABCParser().parse(data)
 
-        #expect(diagnostics.contains { if case .deprecatedField(.elemskip) = $0 { true } else { false } })
+        #expect(diagnostics.isEmpty)
     }
 
     @Test
@@ -283,6 +283,19 @@ extension ABCParserPolicyTests {
     }
 
     @Test
+    func parse_misplacedLines_v20_emitDiagnosticsInOrder() throws {
+        let input = "CDEF|\n\nX:1\nT:Test\nK:C\nCDEF|\n+:orphan\nGABc|\n\nabc\n\nX:2\nT:Two\nN:one\n+:two\nK:C\nC|\n"
+
+        let (tunebook, diagnostics) = try ABCParser().parse(Data(input.utf8))
+
+        #expect(tunebook.tunes.count == 2)
+        #expect(tunebook.tunes[0].body.count == 2)
+        #expect(diagnostics == [.misplacedLine("CDEF|"),
+                                .misplacedLine("+:orphan"),
+                                .misplacedLine("abc")])
+    }
+
+    @Test
     func parse_missingFileID_nilVersion() throws {
         let input = "X:1\nT:Test\nK:C\nCDEF|\n"
         let data = Data(input.utf8)
@@ -412,9 +425,10 @@ extension ABCParserPolicyTests {
         // 2.0 → loose mode; orphaned continuation is skipped
         let input = "%abc-2.0\nX:1\n+:ignored\nT:Test\nK:C\nCDEF|\n"
 
-        let (tunebook, _) = try ABCParser().parse(Data(input.utf8))
+        let (tunebook, diagnostics) = try ABCParser().parse(Data(input.utf8))
 
         #expect(tunebook.tunes.count == 1)
+        #expect(diagnostics == [.misplacedLine("+:ignored")])
     }
 
     @Test

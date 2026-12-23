@@ -10,6 +10,43 @@ struct ABCTextFunctionsTests {
 
 extension ABCTextFunctionsTests {
     @Test
+    func decodeBackslashInLyrics_consumesEscape() {
+        let expected: [(Substring, String, Substring)] = [("", "", ""),
+                                                          ("#x", "♯", "x"),
+                                                          ("'ex", "é", "x"),
+                                                          ("qx", "q", "x"),
+                                                          ("u00e9x", "é", "x"),
+                                                          ("ucx", "č", "x")]
+
+        for (input, decoded, rest) in expected {
+            var remaining = input
+
+            #expect(decodeBackslashInLyrics(&remaining) == decoded)
+            #expect(remaining == rest)
+        }
+    }
+
+    @Test
+    func decodeHTMLEntityInLyrics_invalidEntityIsLeftUnconsumed() {
+        for input: Substring in ["", ";", "#;", "#xzz;", "bogus;x", "eacute"] {
+            var remaining = input
+
+            #expect(decodeHTMLEntityInLyrics(&remaining) == "&")
+            #expect(remaining == input)
+        }
+    }
+
+    @Test
+    func decodeHTMLEntityInLyrics_validEntityIsConsumed() {
+        for input: Substring in ["#233;x", "#xe9;x", "#Xe9;x", "eacute;x"] {
+            var remaining = input
+
+            #expect(decodeHTMLEntityInLyrics(&remaining) == "é")
+            #expect(remaining == "x")
+        }
+    }
+
+    @Test
     func decodeTextEscapes_html_decimal() {
         #expect(unescape("&#228;") == "ä")
         #expect(unescape("&#233;") == "é")
@@ -147,6 +184,11 @@ extension ABCTextFunctionsTests {
     }
 
     @Test
+    func decodeTextEscapes_trailingBackslash_preserved() {
+        #expect(unescape("a\\") == "a\\")
+    }
+
+    @Test
     func decodeTextEscapes_unicode_basic_ascii() {
         #expect(unescape("\\u0041") == "A")
     }
@@ -256,6 +298,11 @@ extension ABCTextFunctionsTests {
     }
 
     @Test
+    func escapeAnnotationText_invisibleChars() {
+        #expect(escapeAnnotationText("a\u{200b}b") == "a\\u200bb")
+    }
+
+    @Test
     func escapeAnnotationText_noSpecialChars_returnsInput() {
         #expect(escapeAnnotationText("forte") == "forte")
         #expect(escapeAnnotationText("").isEmpty)
@@ -271,6 +318,19 @@ extension ABCTextFunctionsTests {
     func escapeAnnotationText_quote() {
         #expect(escapeAnnotationText("\"") == "\\u0022")
         #expect(escapeAnnotationText("a\"b") == "a\\u0022b")
+    }
+
+    @Test
+    func escapeLyricsSyllable_escapesStructuralCharacters() {
+        #expect(escapeLyricsSyllable("").isEmpty)
+        #expect(escapeLyricsSyllable("la") == "la")
+        #expect(escapeLyricsSyllable(" -_*|\\%&") == "~\\-\\_\\*\\|\\\\\\%\\&")
+        #expect(escapeLyricsSyllable("\u{200b}") == "\\u200b")
+    }
+
+    @Test
+    func escapeLyricsSyllable_tildeUsesUnicodeEscape() {
+        #expect(escapeLyricsSyllable("~n") == "\\u007en")
     }
 
     @Test

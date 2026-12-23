@@ -4,7 +4,7 @@ extension ABCUserSymbol {
 
     // MARK: Public Nested Types
 
-    /// What a shorthand character is mapped to.
+    /// The annotation or decoration that a shorthand character is mapped to.
     public enum Definition {
         /// A mapping of the shorthand to an annotation.
         case annotation(ABCAnnotation)

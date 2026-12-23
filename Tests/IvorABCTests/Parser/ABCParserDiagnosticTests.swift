@@ -2,7 +2,6 @@
 
 @testable import IvorABC
 import Testing
-import XestiTools
 
 struct ABCParserDiagnosticTests {
 }
@@ -20,24 +19,25 @@ extension ABCParserDiagnosticTests {
 
     @Test
     func inequality() {
-        let tempo = ABCTempo(lengths: [], rate: 120, text: nil).require()
-
-        #expect(ABCParser.Diagnostic.malformedVersion("2.x") != ABCParser.Diagnostic.deprecatedTempo(tempo))
+        #expect(ABCParser.Diagnostic.malformedVersion("2.x") != ABCParser.Diagnostic.misplacedLine("2.x"))
     }
 
     @Test
-    func message_deprecatedField() {
-        let diagnostic = ABCParser.Diagnostic.deprecatedField(.area("test"))
-
-        #expect(diagnostic.message.lowercased().contains("deprecated"))
+    func message_duplicateCharset() {
+        #expect(ABCParser.Diagnostic.duplicateCharset("ascii").message
+            == "Charset ‘ascii’ was ignored; an earlier charset directive takes precedence")
     }
 
     @Test
-    func message_deprecatedTempo() {
-        let tempo = ABCTempo(lengths: [], rate: 120, text: nil).require()
-        let diagnostic = ABCParser.Diagnostic.deprecatedTempo(tempo)
+    func message_ignoredByteOrderMark() {
+        #expect(ABCParser.Diagnostic.ignoredByteOrderMark.message
+            == "Non-UTF-8 byte order mark was ignored; it had no effect on how the content was decoded")
+    }
 
-        #expect(diagnostic.message.contains("120"))
+    @Test
+    func message_invalidUTF8() {
+        #expect(ABCParser.Diagnostic.invalidUTF8.message
+            == "Declared encoding could not decode the file content; falling back to ISO-8859-1")
     }
 
     @Test
@@ -45,6 +45,19 @@ extension ABCParserDiagnosticTests {
         let diagnostic = ABCParser.Diagnostic.malformedVersion("2.x")
 
         #expect(diagnostic.message.contains("2.x"))
+    }
+
+    @Test
+    func message_misplacedLine() {
+        let diagnostic = ABCParser.Diagnostic.misplacedLine("+:more")
+
+        #expect(diagnostic.message.contains("+:more"))
+    }
+
+    @Test
+    func message_unrecognizedCharset() {
+        #expect(ABCParser.Diagnostic.unrecognizedCharset("bogus").message
+            == "Unrecognized charset ‘bogus’; falling back to ISO-8859-1")
     }
 
     @Test

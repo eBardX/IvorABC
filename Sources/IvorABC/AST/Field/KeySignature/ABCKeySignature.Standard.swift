@@ -10,15 +10,18 @@ extension ABCKeySignature {
         // MARK: Public Initializers
 
         /// Creates a new standard key signature specification, or returns `nil`
-        /// if `tonic` and `mode` do not form a recognized key signature.
+        /// if `tonic` and `mode` do not form a recognized key signature or
+        /// `extraAccidentals` is invalid.
         ///
-        /// `.explicit` mode is always accepted regardless of tonic.
+        /// `.explicit` mode is accepted with any tonic.
         ///
         /// - Parameter tonic:             The tonic note of the key signature.
         /// - Parameter mode:              The mode of the key signature.
         /// - Parameter extraAccidentals:  Extra accidentals to overlay on the
-        ///                                key (e.g., `K:D Phr ^f`). Defaults to
-        ///                                none.
+        ///                                key (e.g., `K:D Phr ^f`). Each must
+        ///                                have an accidental other than
+        ///                                `.omitted`, and no two may share a
+        ///                                letter. Defaults to none.
         /// - Parameter clef:              Optional clef and transposition
         ///                                properties. Defaults to `nil`.
         public init?(tonic: Tonic,

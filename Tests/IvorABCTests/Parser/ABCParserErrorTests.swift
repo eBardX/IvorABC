@@ -21,7 +21,7 @@ extension ABCParserErrorTests {
     func message_dataConversionFailed() {
         let error = ABCParser.Error.dataConversionFailed
 
-        #expect(error.message == "Failed to convert UTF-8 data to string")
+        #expect(error.message == "Input data could not be decoded using its declared or default character encoding")
     }
 
     @Test
@@ -68,6 +68,11 @@ extension ABCParserErrorTests {
     }
 
     @Test
+    func message_invalidPartSequence() {
+        #expect(ABCParser.Error.invalidPartSequence("1").message == "Invalid part sequence: ‘1’")
+    }
+
+    @Test
     func message_invalidPitch() {
         let error = ABCParser.Error.invalidPitch("^^^C")
 
@@ -107,6 +112,11 @@ extension ABCParserErrorTests {
         let error = ABCParser.Error.invalidTempo("bogus")
 
         #expect(error.message.contains("bogus"))
+    }
+
+    @Test
+    func message_invalidText() {
+        #expect(ABCParser.Error.invalidText("x").message == "Invalid text: ‘x’")
     }
 
     @Test
@@ -163,6 +173,11 @@ extension ABCParserErrorTests {
         let error = ABCParser.Error.orphanedContinuation
 
         #expect(error.message.contains("+:"))
+    }
+
+    @Test
+    func message_tokenizationFailed() {
+        #expect(ABCParser.Error.tokenizationFailed("oops").message == "Tokenization failed: oops")
     }
 
     @Test

@@ -46,6 +46,20 @@ extension ABCValidatorCheckerTests {
     }
 
     @Test
+    func checkTunebook_pendingCountsAreTrackedPerVoice() {
+        let chordSymbol = ABCSymbol.chordSymbol(ABCChordSymbol(name: .init(root: .g)))
+        let note = ABCSymbol.note(makeNote(makePitch(.c, .omitted, 4), makeLength(1)))
+        let voice1 = ABCSymbol.inlineField(.voice(makeVoice("1")))
+        let voice2 = ABCSymbol.inlineField(.voice(makeVoice("2")))
+
+        var checker1 = ABCValidator.Checker(tunebook: minimalTunebook(symbols: [voice1, chordSymbol, voice2, chordSymbol, note]))
+        var checker2 = ABCValidator.Checker(tunebook: minimalTunebook(symbols: [voice1, chordSymbol, voice2, voice1, chordSymbol, note]))
+
+        #expect(checker1.checkTunebook().isEmpty)
+        #expect(checker2.checkTunebook() == [.multipleChordSymbols(0)])
+    }
+
+    @Test
     func checkTunebook_pendingCountsResetPerTune() {
         let tune1 = makeTune(header: [.field(.referenceNumber(makeReferenceNumber(1))),
                                       .field(.tuneTitle("First")),

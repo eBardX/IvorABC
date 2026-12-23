@@ -20,11 +20,26 @@ extension ABCFieldFormatFunctionsTests {
     }
 
     @Test
+    func formatAlignedWords_markersAreSeparatedWithSpace() {
+        #expect(formatAlignedWords(makeAlignedWords([.syllable("a"), .hold, .skip, .barAlign, .syllable("b")])) == "a _ * | b")
+        #expect(formatAlignedWords(makeAlignedWords([.barAlign, .skip])) == "| *")
+    }
+
+    @Test
     func formatAlignedWords_separatesSyllablesWithSpace() {
         let alignedWords = makeAlignedWords([.syllable(.init(stringValue: "Hark").require()),
                                              .syllable(.init(stringValue: "the").require())])
 
         #expect(formatAlignedWords(alignedWords) == "Hark the")
+    }
+
+    @Test
+    func formatAlignedWords_specialCharactersRoundTrip() {
+        for text in ["~a", "~n", "~o", "~", "-n", "_n", "*n", "|n", "\\n", "\\~n", "%n", "&n", "a b"] {
+            let alignedWords = makeAlignedWords([.syllable(.init(text))])
+
+            #expect(parseAlignedWords(Substring(formatAlignedWords(alignedWords))) == alignedWords, "\(text)")
+        }
     }
 
     @Test
@@ -52,6 +67,15 @@ extension ABCFieldFormatFunctionsTests {
     }
 
     @Test
+    func formatKeySignature_clefOnly() {
+        let alta = ABCClef(name: .treble, line: 1, ottava: .alta).require()
+        let bassa = ABCClef(name: .treble, ottava: .bassa).require()
+
+        #expect(formatKeySignature(.clefOnly(alta)) == "clef=treble1+8")
+        #expect(formatKeySignature(.clefOnly(bassa)) == "clef=treble-8")
+    }
+
+    @Test
     func formatKeySignature_empty() {
         #expect(formatKeySignature(.empty) == "none")
     }
@@ -71,6 +95,36 @@ extension ABCFieldFormatFunctionsTests {
         let keySignature = makeKeySignature(.c, .major)
 
         #expect(formatKeySignature(keySignature) == "C major")
+    }
+
+    @Test
+    func formatKeySignature_standardModeNames() {
+        let expected: [(ABCKeySignature.Mode, String)] = [(.aeolian, "aeolian"),
+                                                          (.dorian, "dorian"),
+                                                          (.explicit, "explicit"),
+                                                          (.ionian, "ionian"),
+                                                          (.locrian, "locrian"),
+                                                          (.lydian, "lydian"),
+                                                          (.major, "major"),
+                                                          (.minor, "minor"),
+                                                          (.mixolydian, "mixolydian"),
+                                                          (.phrygian, "phrygian")]
+
+        for (mode, name) in expected {
+            #expect(formatKeySignature(makeKeySignature(.d, mode)) == "D \(name)")
+        }
+    }
+
+    @Test
+    func formatKeySignature_standardWithClef() {
+        let clef = ABCClef(name: .bass,
+                           middle: ABCClef.Middle(letter: .d, octave: 3),
+                           transpose: -2,
+                           octave: 1,
+                           stafflines: 4).require()
+
+        #expect(formatKeySignature(makeKeySignature(.d, .major, clef))
+            == "D major clef=bass middle=D, transpose=-2 octave=1 stafflines=4")
     }
 
     @Test
@@ -158,6 +212,13 @@ extension ABCFieldFormatFunctionsTests {
         let userSymbol = makeUserSymbol(.tilde)
 
         #expect(formatUserSymbol(userSymbol) == "~=!nil!")
+    }
+
+    @Test
+    func formatVoice_withClef() {
+        let voice = makeVoice("1", clef: ABCClef(name: .bass).require(), ["name": "Bass"])
+
+        #expect(formatVoice(voice) == "1 clef=bass name=Bass")
     }
 
     @Test

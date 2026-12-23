@@ -3,6 +3,7 @@
 import Foundation
 @testable import IvorABC
 import Testing
+import XestiTools
 
 struct ABCParserReaderTests {
 }
@@ -25,6 +26,40 @@ extension ABCParserReaderTests {
         #expect(directive?.name.stringValue == "text")
         #expect(directive?.value == "justify")
         #expect(directive?.content == ["Line one", "Line two"])
+    }
+
+    @Test
+    func readTunebook_directiveWithoutValue() throws {
+        let data = Data("%abc-2.1\n%%newpage\n\nX:1\nT:Test\nK:C\n".utf8)
+        var reader = ABCParser.Reader(data: data)
+        let (tunebook, diagnostics) = try reader.readTunebook()
+
+        #expect(tunebook.fileHeader == [.directive(makeDirective("newpage", ""))])
+        #expect(diagnostics.isEmpty)
+    }
+
+    @Test
+    func readTunebook_invalidElemskipInLooseModeIsDiagnosed() throws {
+        let data = Data("X:1\nT:Test\nE:abc\nK:C\n".utf8)
+        var reader = ABCParser.Reader(data: data)
+        let (_, diagnostics) = try reader.readTunebook()
+
+        #expect(diagnostics == [.unrecognizedLine("E:abc")])
+    }
+
+    @Test
+    func readTunebook_invalidLineInStrictModeThrows() {
+        let expected: [(String, ABCParser.Error)] = [("%%1bad", .invalidDirective("%%1bad")),
+                                                     ("I:1bad", .invalidDirective("I:1bad")),
+                                                     ("Q:bogus", .invalidTempo("bogus"))]
+
+        for (line, error) in expected {
+            var reader = ABCParser.Reader(data: Data("%abc-2.1\nX:1\nT:Test\n\(line)\nK:C\n".utf8))
+
+            #expect(throws: error) {
+                try reader.readTunebook()
+            }
+        }
     }
 
     @Test

@@ -36,8 +36,8 @@ internal func formatField(_ field: ABCField) -> (String, String) {
     case let .instruction(directive):
         ("I", formatInstructionDirective(directive))
 
-    case let .key(ABCKeySignature):
-        ("K", formatKeySignature(ABCKeySignature))
+    case let .key(keySignature):
+        ("K", formatKeySignature(keySignature))
 
     case let .macro(macro):
         ("m", formatMacro(macro))

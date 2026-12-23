@@ -13,7 +13,7 @@ public enum ABCKeySignature {
     /// A Highland pipes key signature with no accidentals (`K:HP`).
     case highlandPipes
 
-    /// A Highland pipes key signature with preset accidentals F♯, C♯, G♯
+    /// A Highland pipes key signature with preset accidentals F♯, C♯, G♮
     /// (`K:Hp`).
     case highlandPipesPreset
 

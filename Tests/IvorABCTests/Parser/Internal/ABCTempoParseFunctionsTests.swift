@@ -11,6 +11,34 @@ struct ABCTempoParseFunctionsTests {
 
 extension ABCTempoParseFunctionsTests {
     @Test
+    func parseExplicitLength_failure() {
+        for input: Substring in ["", "/", "/2", "1/", "1/0", "1/3", "x"] {
+            #expect(parseExplicitLength(input) == nil, "\(input)")
+        }
+    }
+
+    @Test
+    func parseExplicitLength_success() {
+        #expect(parseExplicitLength("1/8") == makeLength(1, 8))
+        #expect(parseExplicitLength("3") == makeLength(3))
+    }
+
+    @Test
+    func parseLegacyBeatTempo_failure() {
+        for input: Substring in ["", "120", "\"Slow C=40", "C", "C=", "C=0", "C=40 x", "C0=40", "C3"] {
+            #expect(parseLegacyBeatTempo(input) == nil, "\(input)")
+        }
+    }
+
+    @Test
+    func parseLegacyBeatTempo_success() {
+        #expect(parseLegacyBeatTempo("C=40") == ABCTempo(lengths: [], rate: 40, text: nil, beatMultiplier: 1))
+        #expect(parseLegacyBeatTempo("C3= 40") == ABCTempo(lengths: [], rate: 40, text: nil, beatMultiplier: 3))
+        #expect(parseLegacyBeatTempo("\"Slow\" C=40") == ABCTempo(lengths: [], rate: 40, text: "Slow", beatMultiplier: 1))
+        #expect(parseLegacyBeatTempo("C=40 \"Slow\"") == ABCTempo(lengths: [], rate: 40, text: "Slow", beatMultiplier: 1))
+    }
+
+    @Test
     func parseTempo_compoundBeat_failure() {
         #expect(parseTempo("3/8+1/4=44") == nil)
         #expect(parseTempo("1/4+1/4+1/4=120") == nil)
@@ -70,6 +98,11 @@ extension ABCTempoParseFunctionsTests {
     func parseTimeSignature_failure() {
         #expect(parseTimeSignature("") == nil)
         #expect(parseTimeSignature("4/3") == nil)
+    }
+
+    @Test
+    func parseTimeSignature_none_isEmpty() {
+        #expect(parseTimeSignature("none") == .empty)
     }
 
     @Test

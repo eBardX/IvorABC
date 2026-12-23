@@ -19,6 +19,36 @@ extension ABCParseFunctionsTests {
     }
 
     @Test
+    func parseBrokenRhythm_allForms() {
+        #expect(parseBrokenRhythm("<") == .reverseDotted)
+        #expect(parseBrokenRhythm("<<") == .reverseDoubleDotted)
+        #expect(parseBrokenRhythm("<<<") == .reverseTripleDotted)
+        #expect(parseBrokenRhythm(">") == .dotted)
+        #expect(parseBrokenRhythm(">>") == .doubleDotted)
+        #expect(parseBrokenRhythm(">>>") == .tripleDotted)
+        #expect(parseBrokenRhythm("<>") == nil)
+    }
+
+    @Test
+    func parseDirectiveName_validatesName() {
+        #expect(parseDirectiveName("abc-version") == .abcVersion)
+        #expect(parseDirectiveName("") == nil)
+        #expect(parseDirectiveName("1bad") == nil)
+    }
+
+    @Test
+    func parseElemskip_failure() {
+        #expect(parseElemskip("") == nil)
+        #expect(parseElemskip("abc") == nil)
+    }
+
+    @Test
+    func parseElemskip_success() {
+        #expect(parseElemskip(" 3 ") == .integer(3))
+        #expect(parseElemskip("1.5") == .decimal(1.5))
+    }
+
+    @Test
     func parseLength_failure() {
         #expect(parseLength("") == nil)
         #expect(parseLength("3//2") == nil)
@@ -39,6 +69,18 @@ extension ABCParseFunctionsTests {
     }
 
     @Test
+    func parseMacro_failure() {
+        #expect(parseMacro("bogus") == nil)
+        #expect(parseMacro("=C") == nil)
+        #expect(parseMacro("~G2=") == nil)
+    }
+
+    @Test
+    func parseMacro_success() {
+        #expect(parseMacro("~n = !trill!n") == makeMacro("~n", "!trill!n"))
+    }
+
+    @Test
     func parseRefNumber_failure() {
         #expect(parseReferenceNumber("") == nil)
         #expect(parseReferenceNumber("0") == nil)
@@ -49,6 +91,15 @@ extension ABCParseFunctionsTests {
         #expect(parseReferenceNumber("1") == makeReferenceNumber(1))
         #expect(parseReferenceNumber("007") == makeReferenceNumber(7))
         #expect(parseReferenceNumber("5836472") == makeReferenceNumber(5_836_472))
+    }
+
+    @Test
+    func parseShorthand_validatesCharacter() {
+        #expect(parseShorthand(".") == .dot)
+        #expect(parseShorthand("~") == .tilde)
+        #expect(parseShorthand("h") == .hLower)
+        #expect(parseShorthand("W") == .wUpper)
+        #expect(parseShorthand("x") == nil)
     }
 
     @Test

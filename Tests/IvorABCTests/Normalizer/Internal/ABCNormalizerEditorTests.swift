@@ -11,6 +11,26 @@ struct ABCNormalizerEditorTests {
 
 extension ABCNormalizerEditorTests {
     @Test
+    func editTunebook_beatMultiplierResolvesAgainstActiveLength() {
+        let tempo = ABCTempo(lengths: [], rate: 40, text: nil, beatMultiplier: 3).require()
+        let expected: [([ABCField], ABCLength)] = [([], makeLength(3, 8)),
+                                                   ([.meter(makeTimeSignature(2, 4))], makeLength(3, 16)),
+                                                   ([.meter(makeTimeSignature(3, 4))], makeLength(3, 8)),
+                                                   ([.meter(.common)], makeLength(3, 8)),
+                                                   ([.meter(makeTimeSignature(2, 4)),
+                                                     .unitNoteLength(makeLength(1, 4))], makeLength(3, 4))]
+
+        for (fields, length) in expected {
+            let tunebook = makeTunebook([makeTune(header: (fields + [.tempo(tempo)]).map { .field($0) })])
+            var editor = ABCNormalizer.Editor(tunebook: tunebook)
+            let (normalized, changes) = editor.editTunebook()
+
+            #expect(normalized.tunes[0].header.last == .field(.tempo(makeTempo([length], 40))))
+            #expect(changes == [.clearedBeatMultiplier(tempo, 0)])
+        }
+    }
+
+    @Test
     func editTunebook_bodyDecorationConvertedInSymbolLine() {
         let legacyDecoration = ABCDecoration(name: ABCDecoration.Name("roll"),
                                              dialect: .plus).require()
@@ -36,6 +56,21 @@ extension ABCNormalizerEditorTests {
     }
 
     @Test
+    func editTunebook_elemskipIsReplacedWithRemark() {
+        let expected: [(ABCElemskip, ABCText)] = [(.decimal(1.5), "1.5"),
+                                                  (.integer(3), "3")]
+
+        for (elemskip, text) in expected {
+            let tunebook = makeTunebook([makeTune(header: [.field(.elemskip(elemskip))])])
+            var editor = ABCNormalizer.Editor(tunebook: tunebook)
+            let (normalized, changes) = editor.editTunebook()
+
+            #expect(normalized.tunes[0].header == [.field(.remark(text))])
+            #expect(changes == [.replacedField(.elemskip(elemskip), .remark(text), 0)])
+        }
+    }
+
+    @Test
     func editTunebook_fileHeaderDirectiveChangeHasNilTuneIndex() {
         let directive = makeDirective("abc-charset", "utf-8")
         let tunebook = makeTunebook([.directive(directive)],
@@ -44,6 +79,19 @@ extension ABCNormalizerEditorTests {
         let (_, changes) = editor.editTunebook()
 
         #expect(changes.first?.tuneIndex == nil)
+    }
+
+    @Test
+    func editTunebook_fileHeaderLengthAppliesToEachTune() {
+        let tempo = ABCTempo(lengths: [], rate: 40, text: nil, beatMultiplier: 1).require()
+        let tune1 = makeTune(header: [.field(.unitNoteLength(makeLength(1, 16))), .field(.tempo(tempo))])
+        let tune2 = makeTune(header: [.field(.tempo(tempo))])
+        let tunebook = makeTunebook([.field(.unitNoteLength(makeLength(1, 4)))], [tune1, tune2])
+        var editor = ABCNormalizer.Editor(tunebook: tunebook)
+        let (normalized, _) = editor.editTunebook()
+
+        #expect(normalized.tunes[0].header.last == .field(.tempo(makeTempo(1, 16, 40))))
+        #expect(normalized.tunes[1].header.last == .field(.tempo(makeTempo(1, 4, 40))))
     }
 
     @Test

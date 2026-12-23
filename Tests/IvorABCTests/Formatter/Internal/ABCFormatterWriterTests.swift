@@ -64,6 +64,19 @@ extension ABCFormatterWriterTests {
     }
 
     @Test
+    func writeTunebook_tuneDirectivesAreWritten() {
+        let tunebook = makeTunebook([makeTune(header: [.field(.referenceNumber(makeReferenceNumber(1))),
+                                                       .directive(makeDirective("scale", "0.7")),
+                                                       .field(.key(makeKeySignature(.c, .major)))],
+                                              body: [.directive(makeDirective("newpage", "")),
+                                                     .field(.words("la"))])])
+        var writer = ABCFormatter.Writer(tunebook: tunebook)
+        let output = String(data: writer.writeTunebook(), encoding: .utf8).require()
+
+        #expect(output.contains("X:1\n%%scale 0.7\nK:C major\n%%newpage\nW:la\n"))
+    }
+
+    @Test
     func writeTunebook_versionHeaderLine() {
         let tunebook = minimalTunebook()
         var writer = ABCFormatter.Writer(tunebook: tunebook)

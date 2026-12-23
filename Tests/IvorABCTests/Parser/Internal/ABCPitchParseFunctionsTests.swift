@@ -11,8 +11,34 @@ struct ABCPitchParseFunctionsTests {
 
 extension ABCPitchParseFunctionsTests {
     @Test
+    func parseAlignedWords_decodesEscapes() {
+        #expect(parseAlignedWords("a~b") == makeAlignedWords([.syllable("a b")]))
+        #expect(parseAlignedWords("a\\-b") == makeAlignedWords([.syllable("a-b")]))
+        #expect(parseAlignedWords("caf\\'e") == makeAlignedWords([.syllable("café")]))
+        #expect(parseAlignedWords("caf&eacute;") == makeAlignedWords([.syllable("café")]))
+    }
+
+    @Test
+    func parseAlignedWords_markers() {
+        #expect(parseAlignedWords("") == makeAlignedWords())
+        #expect(parseAlignedWords("a-b_*|\tc") == makeAlignedWords([.syllable("a"),
+                                                                    .continuation,
+                                                                    .syllable("b"),
+                                                                    .hold,
+                                                                    .skip,
+                                                                    .barAlign,
+                                                                    .syllable("c")]))
+    }
+
+    @Test
     func parseNote_failure() {
         #expect(parseNote("") == nil)
+    }
+
+    @Test
+    func parseNote_invalidParts() {
+        #expect(parseNote("H") == nil)
+        #expect(parseNote("C//3") == nil)
     }
 
     @Test
@@ -65,6 +91,14 @@ extension ABCPitchParseFunctionsTests {
     }
 
     @Test
+    func parsePitch_invalidParts() {
+        #expect(parsePitch("^_c") == nil)
+        #expect(parsePitch("c'x") == nil)
+        #expect(parsePitch("C,,,,,") == nil)
+        #expect(parsePitch("c'''''") == nil)
+    }
+
+    @Test
     func parsePitch_success() {
         #expect(parsePitch("__b") == (.b, .doubleFlat, 5))
         #expect(parsePitch("__E','") == (.e, .doubleFlat, 5))
@@ -102,6 +136,12 @@ extension ABCPitchParseFunctionsTests {
         #expect(parseRest("X3/2") == nil)
         #expect(parseRest("y") == nil)
         #expect(parseRest("Y4") == nil)
+    }
+
+    @Test
+    func parseRest_invalidLength() {
+        #expect(parseRest("z//3") == nil)
+        #expect(parseRest("Z/2") == nil)
     }
 
     @Test

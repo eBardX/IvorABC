@@ -106,8 +106,8 @@ extension ABCParser.Reader {
         return .empty
     }
 
-    private mutating func _readFieldLine(_ input: Substring,
-                                         _ policy: ABCParser.Policy) throws(ABCParser.Error) -> ABCParser.Line? {
+    private func _readFieldLine(_ input: Substring,
+                                _ policy: ABCParser.Policy) throws(ABCParser.Error) -> ABCParser.Line? {
         guard let letter = input.first,
               letter.isABCLetter || letter == "+",
               input.dropFirst().first == ":"
@@ -122,7 +122,7 @@ extension ABCParser.Reader {
 
         //
         // E: (elemskip) is deprecated with no 2.x equivalent; accepted in
-        // loose mode, flagged via deprecatedField diagnostic.
+        // loose mode.
         //
         if policy.mode == .loose, letter == "E" {
             let tidyInput = trimSuffix(uncomment(input.dropFirst(2)))
@@ -130,11 +130,7 @@ extension ABCParser.Reader {
             guard let elemskip = parseElemskip(tidyInput)
             else { throw ABCParser.Error.invalidField(false, tidyInput) }
 
-            let field = ABCField.elemskip(elemskip)
-
-            diagnostics.append(.deprecatedField(field))
-
-            return .field(field)
+            return .field(.elemskip(elemskip))
         }
 
         //
@@ -160,12 +156,10 @@ extension ABCParser.Reader {
             // Q:C=rate / Q:Cn=rate form: "C" stands for the unit note length
             // (L:).  Try this before the bare-integer path so Q:C=120 is not
             // mistaken for an invalid bare integer.  Both deprecated forms are
-            // accepted in all stances and diagnosed; the beat is left unresolved
+            // accepted in all stances; the beat is left unresolved
             // for ``ABCNormalizer`` to resolve against the active L:.
             //
             if let tempo = parseLegacyBeatTempo(trim(vtext)) {
-                diagnostics.append(.deprecatedTempo(tempo))
-
                 return .field(.tempo(tempo))
             }
 
@@ -179,8 +173,6 @@ extension ABCParser.Reader {
                                      rate: rate,
                                      text: nil,
                                      beatMultiplier: 1).require()
-
-                diagnostics.append(.deprecatedTempo(tempo))
 
                 return .field(.tempo(tempo))
             }
@@ -201,8 +193,8 @@ extension ABCParser.Reader {
         return .directive(ABCDirective(name: name, value: value))
     }
 
-    private mutating func _readLine(_ input: Substring,
-                                    _ policy: ABCParser.Policy) throws(ABCParser.Error) -> ABCParser.Line? {
+    private func _readLine(_ input: Substring,
+                           _ policy: ABCParser.Policy) throws(ABCParser.Error) -> ABCParser.Line? {
         if let line = _readEmptyLine(input) {
             return line
         }
@@ -237,6 +229,7 @@ extension ABCParser.Reader {
         let policy = ABCParser.Policy(version: version)
         var idx = lines.startIndex
         var restLines: [ABCParser.Line] = []
+        var restTexts: [String] = []
 
         while idx < lines.endIndex {
             let text = lines[idx]
@@ -268,6 +261,7 @@ extension ABCParser.Reader {
                 restLines.append(.directive(ABCDirective(name: name,
                                                          value: beginValue,
                                                          content: contentLines)))
+                restTexts.append(String(text))
                 continue
             }
 
@@ -276,6 +270,7 @@ extension ABCParser.Reader {
                 else { continue }
 
                 restLines.append(line)
+                restTexts.append(String(text))
             } catch {
                 if policy.mode == .loose {
                     diagnostics.append(.unrecognizedLine(String(text)))
@@ -285,6 +280,10 @@ extension ABCParser.Reader {
             }
         }
 
-        return try makeTunebook(version, policy, restLines)
+        let (tunebook, droppedIndices) = try makeTunebook(version, policy, restLines)
+
+        diagnostics += droppedIndices.map { .misplacedLine(restTexts[$0]) }
+
+        return tunebook
     }
 }

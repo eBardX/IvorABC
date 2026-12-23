@@ -35,8 +35,8 @@ public struct ABCUserSymbol {
 
     // MARK: Public Instance Properties
 
-    /// What this shorthand maps to, or `nil` if the shorthand has been
-    /// de-assigned.
+    /// The definition this shorthand maps to, or `nil` if the shorthand has
+    /// been de-assigned.
     public let definition: Definition?
 
     /// The shorthand character being mapped.

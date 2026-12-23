@@ -11,8 +11,8 @@ internal func parseAnnotation(_ tidyInput: Substring) -> ABCAnnotation? {
 
     let content = tidyInput.dropFirst().dropLast()
 
-    guard !tidyInput.isEmpty,
-          let placement = _parseAnnotationPlacement(content[...content.startIndex])
+    guard !content.isEmpty,
+          let placement = _parseAnnotationPlacement(content.prefix(1))
     else { return nil }
 
     return ABCAnnotation(placement: placement,
@@ -321,7 +321,8 @@ private func _parseRepeatRangeList(_ tidyInput: Substring) -> [ClosedRange<UInt>
     for part in tidyInput.split(separator: ",") {
         if let dashIdx = part.firstIndex(of: "-") {
             guard let lo = UInt(part[..<dashIdx]),
-                  let hi = UInt(part[part.index(after: dashIdx)...])
+                  let hi = UInt(part[part.index(after: dashIdx)...]),
+                  lo <= hi
             else { return nil }
 
             ranges.append(lo...hi)

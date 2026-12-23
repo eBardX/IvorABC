@@ -39,7 +39,9 @@ always safe to run the full pipeline.
 
 ## Parsing
 
-``ABCParser`` decodes UTF-8 `Data` into an ``ABCTunebook``:
+``ABCParser`` decodes `Data` into an ``ABCTunebook``. It honors a UTF-8 byte
+order mark or a declared `%%abc-charset`; otherwise, it assumes UTF-8 for files
+that declare ABC 2.1 or later, and ISO-8859-1 for everything else:
 
 ```swift
 let (tunebook, diagnostics) = try ABCParser().parse(data)
@@ -48,8 +50,9 @@ let (tunebook, diagnostics) = try ABCParser().parse(data)
 The parser chooses its own parse policy from the version declared in the input:
 **strict** for files that declare ABC 2.1 or later, and **loose** for everything
 else (including unversioned files). In loose mode it recovers from common
-deviations rather than failing, and reports each recovery — along with any
-deprecated forms accepted in either mode — as an ``ABCParser/Diagnostic``.
+deviations rather than failing, and reports any content it loses or has to
+guess at as an ``ABCParser/Diagnostic``. A deprecated form that is read in full,
+such as `Q:120` or `+trill+`, isn’t reported.
 Diagnostics are always returned, never thrown; each has a human-readable
 `message`:
 
@@ -59,9 +62,9 @@ for diagnostic in diagnostics {
 }
 ```
 
-Diagnostics cover recoverable situations such as a deprecated tempo form
-(`Q:120`), a duplicate `%%abc-charset`, an unrecognized character set, a
-malformed version string, or a skipped unrecognizable line.
+Diagnostics cover recoverable situations such as a duplicate `%%abc-charset`, an
+unrecognized character set, a malformed version string, a line that can’t be
+read, or a line skipped because it was outside any tune.
 
 Unrecoverable problems are thrown as an ``ABCParser/Error``, for example
 `.invalidField(_:_:)`, `.invalidKeySignature(_:)`, `.orphanedContinuation`,

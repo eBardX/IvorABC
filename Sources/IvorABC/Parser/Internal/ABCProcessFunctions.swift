@@ -2,12 +2,57 @@
 
 private import XestiTools
 
-// MARK: Internal Functions
+// MARK: Private Types
+
+// Reads lines in order, and keeps the index of each one dropped because
+// nothing in a tunebook could hold it where it was.
+private struct LineReader {
+
+    // MARK: Fileprivate Initializers
+
+    fileprivate init(_ lines: [ABCParser.Line]) {
+        self.index = lines.startIndex
+        self.lines = lines
+    }
+
+    // MARK: Fileprivate Instance Properties
+
+    fileprivate private(set) var droppedIndices: [Int] = []
+
+    // MARK: Private Instance Properties
+
+    private let lines: [ABCParser.Line]
+
+    private var index: Int
+}
+
+// MARK: -
+
+extension LineReader {
+
+    // MARK: Fileprivate Instance Methods
+
+    fileprivate mutating func _drop() {
+        droppedIndices.append(index)
+
+        _skip()
+    }
+
+    fileprivate func _peek() -> ABCParser.Line? {
+        index < lines.endIndex ? lines[index] : nil
+    }
+
+    fileprivate mutating func _skip() {
+        index += 1
+    }
+}
+
+// MARK: - Internal Functions
 
 internal func makeTunebook(_ version: ABCVersion?,
                            _ policy: ABCParser.Policy,
-                           _ restLines: [ABCParser.Line]) throws(ABCParser.Error) -> ABCTunebook {
-    var lineReader = SequenceReader(restLines)
+                           _ restLines: [ABCParser.Line]) throws(ABCParser.Error) -> (tunebook: ABCTunebook, droppedIndices: [Int]) {
+    var lineReader = LineReader(restLines)
 
     let fileHeader = try _makeFileHeader(&lineReader, policy)
     let tunes = try _makeTunes(&lineReader, policy)
@@ -15,14 +60,16 @@ internal func makeTunebook(_ version: ABCVersion?,
     guard !tunes.isEmpty
     else { throw ABCParser.Error.missingTunes }
 
-    return ABCTunebook(version: version,
-                       fileHeader: fileHeader,
-                       tunes: tunes,
-                       isNormalized: false,
-                       isValidated: false)
+    let tunebook = ABCTunebook(version: version,
+                               fileHeader: fileHeader,
+                               tunes: tunes,
+                               isNormalized: false,
+                               isValidated: false)
+
+    return (tunebook, lineReader.droppedIndices)
 }
 
-// MARK: Private Functions
+// MARK: - Private Functions
 
 private func _bodyPart(from partSequence: ABCPartSequence) -> ABCPart? {
     guard partSequence.items.count == 1,
@@ -32,21 +79,23 @@ private func _bodyPart(from partSequence: ABCPartSequence) -> ABCPart? {
     return part
 }
 
-private func _makeFileHeader(_ lineReader: inout SequenceReader<[ABCParser.Line]>,
+private func _makeFileHeader(_ lineReader: inout LineReader,
                              _ policy: ABCParser.Policy) throws(ABCParser.Error) -> [ABCHeaderEntry] {
     var fileHeader: [ABCHeaderEntry] = []
 
-    while let line = lineReader.peek() {
+    while let line = lineReader._peek() {
         if case let .continuation(text) = line {
             if let lastIndex = fileHeader.indices.last,
                case let .field(field) = fileHeader[lastIndex],
                let merged = _mergeContinuation(text, field) {
                 fileHeader[lastIndex] = .field(merged)
+
+                lineReader._skip()
             } else if policy.mode == .strict {
                 throw ABCParser.Error.orphanedContinuation
+            } else {
+                lineReader._drop()
             }
-
-            lineReader.skip()
 
             continue
         }
@@ -54,7 +103,7 @@ private func _makeFileHeader(_ lineReader: inout SequenceReader<[ABCParser.Line]
         let result = _makeFileHeaderEntry(line)
 
         if result.isEmpty {
-            lineReader.skip()
+            lineReader._skip()
 
             break
         }
@@ -64,7 +113,7 @@ private func _makeFileHeader(_ lineReader: inout SequenceReader<[ABCParser.Line]
 
         fileHeader.append(headerEntry)
 
-        lineReader.skip()
+        lineReader._skip()
     }
 
     return fileHeader
@@ -86,16 +135,16 @@ private func _makeFileHeaderEntry(_ line: ABCParser.Line) -> (headerEntry: ABCHe
     }
 }
 
-private func _makeTune(_ lineReader: inout SequenceReader<[ABCParser.Line]>,
+private func _makeTune(_ lineReader: inout LineReader,
                        _ policy: ABCParser.Policy) throws(ABCParser.Error) -> ABCTune? {
     while true {
-        while let line = lineReader.peek(),
+        while let line = lineReader._peek(),
               case .empty = line {
-            lineReader.skip()
+            lineReader._skip()
         }
 
         // Input fully consumed: a clean end of file, not a malformed tune.
-        guard lineReader.peek() != nil
+        guard lineReader._peek() != nil
         else { return nil }
 
         let tuneHeader = try _makeTuneHeader(&lineReader, policy)
@@ -117,7 +166,7 @@ private func _makeTune(_ lineReader: inout SequenceReader<[ABCParser.Line]>,
             guard policy.mode == .loose
             else { throw ABCParser.Error.invalidTuneHeader }
 
-            lineReader.skip()
+            lineReader._drop()
 
             continue
         }
@@ -129,21 +178,23 @@ private func _makeTune(_ lineReader: inout SequenceReader<[ABCParser.Line]>,
     }
 }
 
-private func _makeTuneBody(_ lineReader: inout SequenceReader<[ABCParser.Line]>,
+private func _makeTuneBody(_ lineReader: inout LineReader,
                            _ policy: ABCParser.Policy) throws(ABCParser.Error) -> [ABCBodyEntry] {
     var tuneBody: [ABCBodyEntry] = []
 
-    while let line = lineReader.peek() {
+    while let line = lineReader._peek() {
         if case let .continuation(text) = line {
             if let lastIndex = tuneBody.indices.last,
                case let .field(field) = tuneBody[lastIndex],
                let merged = _mergeContinuation(text, field) {
                 tuneBody[lastIndex] = .field(merged)
+
+                lineReader._skip()
             } else if policy.mode == .strict {
                 throw ABCParser.Error.orphanedContinuation
+            } else {
+                lineReader._drop()
             }
-
-            lineReader.skip()
 
             continue
         }
@@ -151,7 +202,7 @@ private func _makeTuneBody(_ lineReader: inout SequenceReader<[ABCParser.Line]>,
         let result = _makeTuneBodyEntry(line)
 
         if result.isEmpty {
-            lineReader.skip()
+            lineReader._skip()
 
             break
         }
@@ -161,7 +212,7 @@ private func _makeTuneBody(_ lineReader: inout SequenceReader<[ABCParser.Line]>,
 
         tuneBody.append(bodyEntry)
 
-        lineReader.skip()
+        lineReader._skip()
     }
 
     return tuneBody
@@ -196,21 +247,23 @@ private func _makeTuneBodyEntry(_ line: ABCParser.Line) -> (bodyEntry: ABCBodyEn
     }
 }
 
-private func _makeTuneHeader(_ lineReader: inout SequenceReader<[ABCParser.Line]>,
+private func _makeTuneHeader(_ lineReader: inout LineReader,
                              _ policy: ABCParser.Policy) throws(ABCParser.Error) -> [ABCHeaderEntry] {
     var tuneHeader: [ABCHeaderEntry] = []
 
-    while let line = lineReader.peek() {
+    while let line = lineReader._peek() {
         if case let .continuation(text) = line {
             if let lastIndex = tuneHeader.indices.last,
                case let .field(field) = tuneHeader[lastIndex],
                let merged = _mergeContinuation(text, field) {
                 tuneHeader[lastIndex] = .field(merged)
+
+                lineReader._skip()
             } else if policy.mode == .strict {
                 throw ABCParser.Error.orphanedContinuation
+            } else {
+                lineReader._drop()
             }
-
-            lineReader.skip()
 
             continue
         }
@@ -218,7 +271,7 @@ private func _makeTuneHeader(_ lineReader: inout SequenceReader<[ABCParser.Line]
         let result = _makeTuneHeaderEntry(line)
 
         if result.isEmpty {
-            lineReader.skip()
+            lineReader._skip()
 
             break
         }
@@ -228,7 +281,7 @@ private func _makeTuneHeader(_ lineReader: inout SequenceReader<[ABCParser.Line]
 
         tuneHeader.append(headerEntry)
 
-        lineReader.skip()
+        lineReader._skip()
 
         if case .field(.key) = headerEntry {
             break
@@ -254,7 +307,7 @@ private func _makeTuneHeaderEntry(_ line: ABCParser.Line) -> (headerEntry: ABCHe
     }
 }
 
-private func _makeTunes(_ lineReader: inout SequenceReader<[ABCParser.Line]>,
+private func _makeTunes(_ lineReader: inout LineReader,
                         _ policy: ABCParser.Policy) throws(ABCParser.Error) -> [ABCTune] {
     var tunes: [ABCTune] = []
 

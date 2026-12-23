@@ -11,6 +11,15 @@ struct ABCSymbolFormatFunctionsTests {
 
 extension ABCSymbolFormatFunctionsTests {
     @Test
+    func formatAnnotation_placementPrefixes() {
+        #expect(formatAnnotation(makeAnnotation(.above, "a")) == "\"^a\"")
+        #expect(formatAnnotation(makeAnnotation(.auto, "a")) == "\"@a\"")
+        #expect(formatAnnotation(makeAnnotation(.below, "a")) == "\"_a\"")
+        #expect(formatAnnotation(makeAnnotation(.left, "a")) == "\"<a\"")
+        #expect(formatAnnotation(makeAnnotation(.right, "a")) == "\">a\"")
+    }
+
+    @Test
     func formatAnnotation_wrapsTextInQuotesWithPlacementPrefix() {
         let annotation = makeAnnotation(.above, "dim.")
 
@@ -37,6 +46,13 @@ extension ABCSymbolFormatFunctionsTests {
     }
 
     @Test
+    func formatBarLine_nonRepeatKinds() {
+        #expect(formatBarLine(makeBarLine(.double)) == "||")
+        #expect(formatBarLine(makeBarLine(.invisible)) == "[|]")
+        #expect(formatBarLine(makeBarLine(.standard)) == "|")
+    }
+
+    @Test
     func formatBarLine_repeatEndOnly() {
         let barLine = makeBarLine(.repeat, precedingPlayCount: 3, followingPlayCount: 1)
 
@@ -55,6 +71,13 @@ extension ABCSymbolFormatFunctionsTests {
         let barLine = makeBarLine(.repeat, precedingPlayCount: 1, followingPlayCount: 3)
 
         #expect(formatBarLine(barLine) == "|::")
+    }
+
+    @Test
+    func formatBrokenRhythm_multipleMarks() {
+        #expect(formatBrokenRhythm(.doubleDotted) == ">>")
+        #expect(formatBrokenRhythm(.reverseDoubleDotted) == "<<")
+        #expect(formatBrokenRhythm(.reverseTripleDotted) == "<<<")
     }
 
     @Test
@@ -105,6 +128,12 @@ extension ABCSymbolFormatFunctionsTests {
     }
 
     @Test
+    func formatLength_numeratorOtherThanOne() {
+        #expect(formatLength(makeLength(3)) == "3")
+        #expect(formatLength(makeLength(3, 2)) == "3/2")
+    }
+
+    @Test
     func formatLength_powerOf2DenominatorUsesSlashes() {
         #expect(formatLength(makeLength(1, 4)) == "//")
     }
@@ -122,8 +151,36 @@ extension ABCSymbolFormatFunctionsTests {
     }
 
     @Test
+    func formatPitchAccidentalKeyGlyph_allAccidentals() {
+        #expect(formatPitchAccidentalKeyGlyph(.doubleFlat) == "__")
+        #expect(formatPitchAccidentalKeyGlyph(.doubleSharp) == "^^")
+        #expect(formatPitchAccidentalKeyGlyph(.flat) == "_")
+        #expect(formatPitchAccidentalKeyGlyph(.natural) == "=")
+        #expect(formatPitchAccidentalKeyGlyph(.omitted) == nil)
+        #expect(formatPitchAccidentalKeyGlyph(.sharp) == "^")
+    }
+
+    @Test
+    func formatPitchAccidentalNoteGlyph_allAccidentals() {
+        #expect(formatPitchAccidentalNoteGlyph(.doubleFlat) == "__")
+        #expect(formatPitchAccidentalNoteGlyph(.doubleSharp) == "^^")
+        #expect(formatPitchAccidentalNoteGlyph(.flat) == "_")
+        #expect(formatPitchAccidentalNoteGlyph(.natural) == "=")
+        #expect(formatPitchAccidentalNoteGlyph(.omitted).isEmpty)
+        #expect(formatPitchAccidentalNoteGlyph(.sharp) == "^")
+    }
+
+    @Test
     func formatPitchLetterOctave_aboveMiddleUsesApostrophes() {
         #expect(formatPitchLetterOctave(.c, ABCPitch.Octave(uintValue: 6).require()) == "c'")
+    }
+
+    @Test
+    func formatPitchLetterOctave_allLetters() {
+        let letters: [ABCPitch.Letter] = [.a, .b, .c, .d, .e, .f, .g]
+
+        #expect(letters.map { formatPitchLetterOctave($0, 4) }.joined() == "ABCDEFG")
+        #expect(letters.map { formatPitchLetterOctave($0, 5) }.joined() == "abcdefg")
     }
 
     @Test
@@ -134,6 +191,34 @@ extension ABCSymbolFormatFunctionsTests {
     @Test
     func formatPitchLetterOctave_middleOctaveIsUppercase() {
         #expect(formatPitchLetterOctave(.c, ABCPitch.Octave(uintValue: 4).require()) == "C")
+    }
+
+    @Test
+    func formatPitchName_allNames() {
+        let names: [ABCPitchName] = [.a,
+                                     .aFlat,
+                                     .aSharp,
+                                     .b,
+                                     .bFlat,
+                                     .bSharp,
+                                     .c,
+                                     .cFlat,
+                                     .cSharp,
+                                     .d,
+                                     .dFlat,
+                                     .dSharp,
+                                     .e,
+                                     .eFlat,
+                                     .eSharp,
+                                     .f,
+                                     .fFlat,
+                                     .fSharp,
+                                     .g,
+                                     .gFlat,
+                                     .gSharp]
+
+        #expect(names.map { formatPitchName($0) }.joined(separator: " ")
+            == "A Ab A# B Bb B# C Cb C# D Db D# E Eb E# F Fb F# G Gb G#")
     }
 
     @Test
@@ -158,6 +243,46 @@ extension ABCSymbolFormatFunctionsTests {
     }
 
     @Test
+    func formatShorthand_allShorthands() {
+        let shorthands: [ABCShorthand] = [.dot,
+                                          .hLower,
+                                          .hUpper,
+                                          .iLower,
+                                          .iUpper,
+                                          .jLower,
+                                          .jUpper,
+                                          .kLower,
+                                          .kUpper,
+                                          .lLower,
+                                          .lUpper,
+                                          .mLower,
+                                          .mUpper,
+                                          .nLower,
+                                          .nUpper,
+                                          .oLower,
+                                          .oUpper,
+                                          .pLower,
+                                          .pUpper,
+                                          .qLower,
+                                          .qUpper,
+                                          .rLower,
+                                          .rUpper,
+                                          .sLower,
+                                          .sUpper,
+                                          .tilde,
+                                          .tLower,
+                                          .tUpper,
+                                          .uLower,
+                                          .uUpper,
+                                          .vLower,
+                                          .vUpper,
+                                          .wLower,
+                                          .wUpper]
+
+        #expect(shorthands.map { formatShorthand($0) }.joined() == ".hHiIjJkKlLmMnNoOpPqQrRsS~tTuUvVwW")
+    }
+
+    @Test
     func formatShorthand_returnsGlyphForEachCase() {
         #expect(formatShorthand(.dot) == ".")
         #expect(formatShorthand(.tilde) == "~")
@@ -170,10 +295,24 @@ extension ABCSymbolFormatFunctionsTests {
     }
 
     @Test
+    func formatSymbolLine_annotationAndChordSymbol() {
+        let symbolLine = makeSymbolLine([.annotation(makeAnnotation(.above, "a")),
+                                         .chordSymbol(ABCChordSymbol(name: .init(root: .a, kind: "m")))])
+
+        #expect(formatSymbolLine(symbolLine) == "\"^a\" \"Am\"")
+    }
+
+    @Test
     func formatSymbolLine_joinsElementsWithSpace() {
         let symbolLine = makeSymbolLine([.skip, .decoration(makeDecoration("roll"))])
 
         #expect(formatSymbolLine(symbolLine) == "* !roll!")
+    }
+
+    @Test
+    func formatTie_allTies() {
+        #expect(formatTie(.dotted) == ".-")
+        #expect(formatTie(.regular) == "-")
     }
 
     @Test

@@ -54,11 +54,6 @@ public struct ABCTempo {
 
     /// The tempo description text, or `nil` if not specified.
     public let text: String?
-}
-
-// MARK: -
-
-extension ABCTempo {
 
     // MARK: Internal Initializers
 
@@ -74,6 +69,11 @@ extension ABCTempo {
         self.rate = rate
         self.text = text
     }
+}
+
+// MARK: -
+
+extension ABCTempo {
 
     // MARK: Private Type Methods
 

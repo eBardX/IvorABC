@@ -181,14 +181,14 @@ internal func formatUserSymbol(_ userSymbol: ABCUserSymbol) -> String {
     result += "="
 
     switch userSymbol.definition {
-    case nil:
-        result += "!nil!"
-
     case let .annotation(annotation)?:
         result += formatAnnotation(annotation)
 
     case let .decoration(decoration)?:
         result += formatDecoration(decoration)
+
+    case nil:
+        result += "!nil!"
     }
 
     return result
